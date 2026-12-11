@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="FeelConfig" format=3]
+
+[ext_resource type="Script" path="res://shared/feel_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+haptics = {
+"double": [12, 70, 12],
+"success": [20, 70, 20, 70, 45],
+"thud": [35],
+"tick": [10]
+}
+haptic_strength = {
+"double": 0.6,
+"success": 0.8,
+"thud": 1.0,
+"tick": 0.4
+}
+sfx_min_interval = 0.05
+sfx_pitch_spread = 0.06
+music_track = "calm"
+max_particles = 40
+max_particle_life = 1.2
