@@ -1,9 +1,10 @@
+class_name TdTowerView
 extends Node2D
-## Draws one rail tower. Lives under a PathFollow2D that follows the tower's offset.
+## Draws one tower as a placeholder shape with its range, level and state.
 
 const RADIUS: float = 34.0
 
-var tower: RailTower
+var tower: TdTower
 var show_range: bool = false
 
 
@@ -15,7 +16,7 @@ func _draw() -> void:
 	if tower == null:
 		return
 	var def: TdTowerDef = tower.def
-	if show_range or tower.dragged:
+	if show_range or tower.get("dragged") == true:
 		var reach: float = tower.attack_range()
 		draw_circle(Vector2.ZERO, reach, Color(def.color, 0.12))
 		draw_arc(Vector2.ZERO, reach, 0.0, TAU, 64, Color(def.color, 0.5), 3.0)
@@ -36,7 +37,7 @@ func _draw() -> void:
 func _shape(id: String) -> PackedVector2Array:
 	var sides: int = 3
 	match id:
-		"mortar":
+		"mortar", "cannon":
 			sides = 4
 		"frost":
 			sides = 6

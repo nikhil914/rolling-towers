@@ -1,13 +1,13 @@
-[gd_resource type="Resource" script_class="RtLevelList" format=3]
+[gd_resource type="Resource" script_class="TdLevelList" format=3]
 
-[ext_resource type="Script" path="res://games/rolling_towers/rt_level.gd" id="1_84lqu"]
+[ext_resource type="Script" path="res://shared/td/td_level.gd" id="1_84lqu"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/map_01.tres" id="2_nutwa"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/waves_01.tres" id="3_gj2b5"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/map_02.tres" id="4_5lx7r"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/waves_02.tres" id="5_x0ta7"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/map_03.tres" id="6_k3fxa"]
 [ext_resource type="Resource" path="res://games/rolling_towers/data/waves_03.tres" id="7_ruapo"]
-[ext_resource type="Script" path="res://games/rolling_towers/rt_level_list.gd" id="8_db4pp"]
+[ext_resource type="Script" path="res://shared/td/td_level_list.gd" id="8_db4pp"]
 
 [sub_resource type="Resource" id="Resource_7amdk"]
 script = ExtResource("1_84lqu")

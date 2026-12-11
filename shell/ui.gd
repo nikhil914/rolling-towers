@@ -104,3 +104,34 @@ static func dp(node: CanvasItem, value: float) -> float:
 	if scale <= 0.0:
 		scale = 1.0
 	return maxf(value * density / scale, value)
+
+
+## Dimmed full-screen panel with a title, lines of text and a row of buttons.
+## buttons holds [text, Callable] pairs.
+static func overlay(parent: Node, title: String, lines: PackedStringArray, buttons: Array) -> Control:
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.5)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.theme = make_theme()
+	parent.add_child(shade)
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var panel: PanelContainer = PanelContainer.new()
+	center.add_child(panel)
+	var box: VBoxContainer = VBoxContainer.new()
+	box.alignment = BoxContainer.ALIGNMENT_CENTER
+	panel.add_child(box)
+	var heading: Label = label(title, TITLE_SIZE, ACCENT)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(heading)
+	for line: String in lines:
+		var l: Label = label(line)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(l)
+	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(row)
+	for entry: Array in buttons:
+		row.add_child(button(entry[0], entry[1]))
+	return shade

@@ -1,13 +1,7 @@
-class_name RtLevelList
+class_name TdLevelList
 extends Resource
 
-const DEFAULT_PATH: String = "res://games/rolling_towers/data/levels.tres"
-
-@export var levels: Array[RtLevel] = []
-
-
-static func load_default() -> RtLevelList:
-	return load(DEFAULT_PATH) as RtLevelList
+@export var levels: Array[TdLevel] = []
 
 
 ## Sum of best stars per map id.

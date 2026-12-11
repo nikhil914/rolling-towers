@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="FfConfig" format=3]
+
+[ext_resource type="Script" path="res://games/friendly_fire/ff_config.gd" id="1_01kxf"]
+[ext_resource type="Script" path="res://shared/td/td_tower_def.gd" id="2_bjj0g"]
+[ext_resource type="Script" path="res://shared/td/td_tower_tier.gd" id="3_3it8n"]
+
+[sub_resource type="Resource" id="Resource_a3weq"]
+script = ExtResource("3_3it8n")
+cost = 60
+damage = 9.0
+fire_rate = 3.4
+attack_range = 270.0
+
+[sub_resource type="Resource" id="Resource_su7sn"]
+script = ExtResource("3_3it8n")
+cost = 100
+damage = 14.0
+fire_rate = 4.0
+attack_range = 290.0
+
+[sub_resource type="Resource" id="Resource_0icqc"]
+script = ExtResource("2_bjj0g")
+id = "blaster"
+display_name = "Blaster"
+color = Color(0.30980393, 0.7647059, 0.96862745, 1)
+damage = 6.0
+fire_rate = 3.0
+attack_range = 260.0
+shot = 2
+projectile_speed = 1000.0
+spread_degrees = 7.0
+tiers = Array[ExtResource("3_3it8n")]([SubResource("Resource_a3weq"), SubResource("Resource_su7sn")])
+
+[sub_resource type="Resource" id="Resource_1ca4d"]
+script = ExtResource("3_3it8n")
+cost = 90
+damage = 40.0
+fire_rate = 0.75
+attack_range = 330.0
+splash_radius = 90.0
+
+[sub_resource type="Resource" id="Resource_c7vqk"]
+script = ExtResource("3_3it8n")
+cost = 150
+damage = 62.0
+fire_rate = 0.8
+attack_range = 350.0
+splash_radius = 100.0
+
+[sub_resource type="Resource" id="Resource_vagwu"]
+script = ExtResource("2_bjj0g")
+id = "cannon"
+display_name = "Cannon"
+color = Color(1, 0.5411765, 0.39607844, 1)
+cost = 100
+damage = 26.0
+fire_rate = 0.7
+attack_range = 320.0
+shot = 2
+projectile_speed = 650.0
+splash_radius = 80.0
+spread_degrees = 3.0
+tiers = Array[ExtResource("3_3it8n")]([SubResource("Resource_1ca4d"), SubResource("Resource_c7vqk")])
+
+[sub_resource type="Resource" id="Resource_rdx17"]
+script = ExtResource("3_3it8n")
+cost = 60
+damage = 5.0
+fire_rate = 1.6
+attack_range = 245.0
+slow_factor = 0.4
+slow_seconds = 2.0
+
+[sub_resource type="Resource" id="Resource_vvvxt"]
+script = ExtResource("3_3it8n")
+cost = 100
+damage = 8.0
+fire_rate = 1.8
+attack_range = 260.0
+slow_factor = 0.3
+slow_seconds = 2.5
+
+[sub_resource type="Resource" id="Resource_gapfn"]
+script = ExtResource("2_bjj0g")
+id = "frost"
+display_name = "Frost"
+color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+cost = 70
+damage = 3.0
+fire_rate = 1.4
+attack_range = 230.0
+shot = 2
+slow_factor = 0.5
+slow_seconds = 1.5
+spread_degrees = 5.0
+tiers = Array[ExtResource("3_3it8n")]([SubResource("Resource_rdx17"), SubResource("Resource_vvvxt")])
+
+[resource]
+script = ExtResource("1_01kxf")
+towers = Array[ExtResource("2_bjj0g")]([SubResource("Resource_0icqc"), SubResource("Resource_vagwu"), SubResource("Resource_gapfn")])

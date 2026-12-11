@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
-[ext_resource type="Script" path="res://games/rolling_towers/level_select.gd" id="1"]
+[ext_resource type="Script" path="res://shell/level_select.gd" id="1"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/levels.tres" id="2"]
 
 [node name="LevelSelect" type="Control"]
 layout_mode = 3
@@ -10,3 +11,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
+game_id = "rolling_towers"
+title = "Rolling Towers"
+levels = ExtResource("2")
+play_scene = "res://games/rolling_towers/play.tscn"

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_1punj"]
+
+[resource]
+script = ExtResource("1_1punj")
+id = "two_lanes"
+display_name = "Two Lanes"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 200, 700, 200, 700, 360, 1300, 360, 1300, 460, 1700, 460), PackedVector2Array(-60, 760, 900, 760, 900, 560, 1300, 560, 1300, 460, 1700, 460)])
+spots = PackedVector2Array(400, 330, 400, 620, 1150, 220, 1000, 220, 1000, 660, 700, 860, 1100, 460, 1500, 300, 1500, 620, 200, 480)

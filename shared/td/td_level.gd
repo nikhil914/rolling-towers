@@ -1,4 +1,4 @@
-class_name RtLevel
+class_name TdLevel
 extends Resource
 
 @export var map: TdMapDef

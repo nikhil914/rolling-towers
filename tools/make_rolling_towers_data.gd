@@ -14,10 +14,10 @@ func _init() -> void:
 	_save(_waves_02(), "waves_02.tres")
 	_save(_map_03(), "map_03.tres")
 	_save(_waves_03(), "waves_03.tres")
-	var list: RtLevelList = RtLevelList.new()
+	var list: TdLevelList = TdLevelList.new()
 	var unlocks: Array[int] = [0, 2, 5]
 	for i: int in 3:
-		var level: RtLevel = RtLevel.new()
+		var level: TdLevel = TdLevel.new()
 		level.map = load(DIR + "map_%02d.tres" % (i + 1))
 		level.waves = load(DIR + "waves_%02d.tres" % (i + 1))
 		level.stars_to_unlock = unlocks[i]
