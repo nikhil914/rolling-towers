@@ -6,12 +6,6 @@ const LEVELS_SCENE: String = "res://games/friendly_fire/main.tscn"
 const MAP_SIZE: Vector2 = Vector2(1920, 900)
 const SHAKE_SECONDS: float = 0.25
 const SHAKE_PIXELS: float = 10.0
-const LINE_COLORS: Dictionary = {
-	-1: Color(1, 1, 1, 0.18),
-	TdObstacle.Kind.BASE: Color(1, 0.25, 0.25, 0.8),
-	TdObstacle.Kind.TOWER: Color(1, 0.75, 0.2, 0.7),
-	TdObstacle.Kind.WALL: Color(0.6, 0.8, 1, 0.6),
-}
 
 @export var config: FfConfig = preload("res://games/friendly_fire/data/config.tres")
 @export var levels: TdLevelList = preload("res://games/friendly_fire/data/levels.tres")
@@ -45,6 +39,7 @@ var _teaching: bool = false
 var _debug_label: Label
 var _ghost: TdTowerView
 var _overlay: Control
+var _ghost_tween: Tween
 
 var _accumulator: float = 0.0
 var _selected: FfTower
@@ -122,17 +117,10 @@ func _fit_world() -> void:
 
 
 func _build_map() -> void:
-	var ground: Polygon2D = Polygon2D.new()
-	ground.color = Color("4a4e3a")
-	ground.polygon = PackedVector2Array([Vector2(-400, -200), Vector2(2320, -200), Vector2(2320, 1100), Vector2(-400, 1100)])
-	_world.add_child(ground)
-	for points: PackedVector2Array in map_def.paths:
-		var line: Line2D = Line2D.new()
-		line.points = points
-		line.width = 64.0
-		line.default_color = Color("b59a6d")
-		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		_world.add_child(line)
+	var mat: TdMatView = TdMatView.new()
+	mat.rect = Rect2(Vector2.ZERO, MAP_SIZE)
+	mat.paths = map_def.paths
+	_world.add_child(mat)
 	_board = Node2D.new()
 	_board.draw.connect(_draw_board)
 	_world.add_child(_board)
@@ -147,28 +135,44 @@ func _build_map() -> void:
 
 
 func _draw_board() -> void:
-	var font: Font = ThemeDB.fallback_font
+	var b: UiBoardPalette = UI.board()
+	var font: Font = UI.make_theme().default_font
 	for i: int in map_def.spots.size():
-		var taken: bool = game.spot_taken(i)
-		var color: Color = Color(1, 1, 1, 0.12) if not taken else Color(1, 1, 1, 0.05)
+		var color: Color = b.spot_taken if game.spot_taken(i) else b.spot
 		if i == _ghost_spot:
-			color = Color(1, 1, 1, 0.35)
+			color = b.spot_hover
 		_board.draw_circle(map_def.spots[i], config.tower_radius + 12.0, color)
+		_board.draw_arc(map_def.spots[i], config.tower_radius + 12.0, 0.0, TAU, 32, Color(color, color.a * 1.5), 3.0, true)
 	var base: TdObstacle = game.base
 	var base_rect: Rect2 = Rect2(base.position - Vector2.ONE * base.radius, Vector2.ONE * base.radius * 2.0)
-	_board.draw_rect(base_rect, Color("5c6bc0"))
-	_board.draw_rect(base_rect, Color("c5cae9"), false, 6.0)
-	_board.draw_string(font, base.position + Vector2(-base.radius, 14), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, 40, Color.WHITE)
+	_board.draw_rect(base_rect.grow(-2.0).grow_individual(0, 0, 0, 6.0), b.shadow)
+	_board.draw_rect(base_rect, b.base)
+	_board.draw_rect(base_rect, b.base_edge, false, 6.0)
+	_board.draw_string(font, base.position + Vector2(-base.radius, UI.font_px(&"Hud") * 0.35), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, UI.font_px(&"Hud"), b.base_text)
 	for wall: TdObstacle in game.walls:
 		var r: float = wall.radius
-		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), Color("78909c"))
+		_board.draw_rect(Rect2(wall.position - Vector2(r, r) + Vector2(0, 5), Vector2(r, r) * 2.0), b.shadow)
+		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), b.wall)
+		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), b.piece_edge, false, 3.0)
 		for k: int in wall.hp:
-			_board.draw_circle(wall.position + Vector2(-r + 8.0 + 14.0 * k, -r - 10.0), 5.0, Color("cfd8dc"))
+			_board.draw_circle(wall.position + Vector2(-r + 8.0 + 14.0 * k, -r - 10.0), 5.0, b.wall_pip)
 	for line: Dictionary in _preview:
 		var kind: int = int(line["kind"])
-		_board.draw_line(line["from"], line["to"], LINE_COLORS[kind], 3.0 if kind == -1 else 5.0)
+		var color: Color = _line_color(kind, b)
+		_board.draw_line(line["from"], line["to"], color, 3.0 if kind == -1 else 5.0, true)
 		if kind != -1:
-			_board.draw_circle(line["to"], 10.0, LINE_COLORS[kind])
+			_board.draw_circle(line["to"], 10.0, color)
+
+
+func _line_color(kind: int, b: UiBoardPalette) -> Color:
+	match kind:
+		TdObstacle.Kind.BASE:
+			return b.line_base
+		TdObstacle.Kind.TOWER:
+			return b.line_tower
+		TdObstacle.Kind.WALL:
+			return b.line_wall
+	return b.line_miss
 
 
 func _outlined(l: Label) -> Label:
@@ -296,6 +300,7 @@ func _sync_towers() -> void:
 		if view == null:
 			view = TdTowerView.new()
 			view.tower = tower
+			view.pop()
 			view.position = tower.position
 			_towers_layer.add_child(view)
 			_tower_nodes[tower] = view
@@ -394,6 +399,9 @@ func _begin_wall() -> void:
 
 
 func _update_ghost(point: Vector2) -> void:
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+		_ghost_tween = null
 	_ghost_point = Vector2.INF
 	_ghost_spot = -1
 	_preview.clear()
@@ -408,11 +416,11 @@ func _update_ghost(point: Vector2) -> void:
 	var spot: int = game.nearest_free_spot(point, UI.dp(self, config.spot_snap_dp) * 2.0)
 	if spot == -1:
 		_ghost.position = point
-		_ghost.modulate = Color(1, 0.4, 0.4, 0.5)
+		_ghost.modulate = UI.board().invalid
 		return
 	_ghost_spot = spot
 	_ghost.position = map_def.spots[spot]
-	_ghost.modulate = Color(1, 1, 1, 0.75)
+	_ghost.modulate = UI.board().valid
 	_preview = game.fire_preview(map_def.spots[spot], _buy_def)
 
 
@@ -421,12 +429,12 @@ func _draw_wall_ghost(point: Vector2) -> void:
 	_ghost.tower = null
 	_ghost.position = point
 	_ghost.queue_redraw()
-	_ghost.modulate = Color(1, 1, 1, 0.8) if _ghost_point != Vector2.INF else Color(1, 0.4, 0.4, 0.6)
+	_ghost.modulate = UI.board().valid if _ghost_point != Vector2.INF else UI.board().invalid
 	if _ghost.get_child_count() == 0:
 		var block: Polygon2D = Polygon2D.new()
 		var r: float = config.wall_radius
 		block.polygon = PackedVector2Array([Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)])
-		block.color = Color("78909c")
+		block.color = UI.board().wall
 		_ghost.add_child(block)
 
 
@@ -443,6 +451,16 @@ func _finish_buy() -> void:
 		if game.build_wall(_ghost_point) != null:
 			Audio.play_sfx("place")
 			Audio.vibrate(20)
+	elif _ghost.visible:
+		var keep: Array[Node] = _ghost.get_children()
+		_cancel_buy_state()
+		_reject_ghost()
+		_ghost_tween.tween_callback(func() -> void:
+			for child: Node in keep:
+				if is_instance_valid(child):
+					child.queue_free())
+		_apply_time_scale()
+		return
 	_cancel_buy()
 	_apply_time_scale()
 
@@ -469,6 +487,15 @@ func _finish_teaching() -> void:
 	Save.write()
 
 
+func _cancel_buy_state() -> void:
+	_buy_def = null
+	_buying_wall = false
+	_drag_index = -1
+	_ghost_point = Vector2.INF
+	_ghost_spot = -1
+	_preview.clear()
+
+
 func _cancel_buy() -> void:
 	_buy_def = null
 	_buying_wall = false
@@ -482,10 +509,38 @@ func _cancel_buy() -> void:
 			child.queue_free()
 
 
+
+func _view_of(tower: TdTower) -> TdTowerView:
+	var node: Node = _tower_nodes.get(tower)
+	if node == null:
+		return null
+	return (node if node is TdTowerView else node.get_child(0)) as TdTowerView
+
+
+## Shakes the ghost where it was dropped, then fades it out.
+func _reject_ghost() -> void:
+	_ghost.bonk()
+	Audio.play_sfx("invalid")
+	Audio.vibrate(10)
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+	_ghost_tween = create_tween()
+	_ghost_tween.tween_property(_ghost, "modulate:a", 0.0, UI.tokens().piece_bonk_seconds)
+	_ghost_tween.tween_callback(func() -> void: _ghost.visible = false)
+
+
+func _celebrate() -> void:
+	for tower: TdTower in game.towers:
+		var view: TdTowerView = _view_of(tower)
+		if view != null:
+			view.hop(3)
+
+
 func _upgrade_selected() -> void:
 	if _selected != null and game.upgrade(_selected):
 		Audio.play_sfx("upgrade")
 		Audio.vibrate(15)
+		_view_of(_selected).hop()
 
 
 func _sell_selected() -> void:
@@ -541,6 +596,8 @@ func _set_paused(on: bool) -> void:
 
 func _on_finished(won: bool) -> void:
 	Engine.time_scale = 1.0
+	if won:
+		_celebrate()
 	_cancel_buy()
 	var lost_hp: int = config.base_hp - game.base_hp
 	var stars: int = TdStars.from_leaks(lost_hp, wave_set.star_leak_limits) if won else 0
