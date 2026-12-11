@@ -7,8 +7,10 @@ config_version=5
 config/name="Rolling Towers"
 config/description="A strategy-puzzle anthology of five small games."
 run/main_scene="res://shell/main_menu.tscn"
-config/version="1.1.0"
+config/version="1.2.0"
 config/icon="res://art/icon/icon_192.png"
+boot_splash/bg_color=Color(0.956863, 0.937255, 0.901961, 1)
+boot_splash/show_image=false
 config/features=PackedStringArray("4.6", "GL Compatibility")
 config/quit_on_go_back=false
 
