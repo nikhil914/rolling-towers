@@ -3,6 +3,7 @@ extends GutTest
 const SCENES: PackedStringArray = [
 	"res://shell/main_menu.tscn",
 	"res://shell/settings.tscn",
+	"res://shell/credits.tscn",
 	"res://games/island/main.tscn",
 	"res://games/island/play.tscn",
 	"res://games/rolling_towers/main.tscn",

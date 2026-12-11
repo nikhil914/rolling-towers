@@ -210,6 +210,7 @@ func _new_water(_before: int) -> Array[Vector2i]:
 
 func _refresh() -> void:
 	_update_hint_button()
+	_board.refresh_cells()
 	_score_label.text = Strings.SCORE % game.score()
 	_turn_label.text = Strings.TURN_LINE % [game.turn + 1, game.empty_land()]
 	var flood: int = game.turns_to_flood()

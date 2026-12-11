@@ -32,6 +32,7 @@ func _ready() -> void:
 		_sfx.append(player)
 	apply_settings()
 	Save.settings_changed.connect(apply_settings)
+	Save.settings_volume_changed.connect(apply_settings)
 	# The dummy driver (headless runs) never mixes, so a stopped stream would
 	# never be released; there is nothing to hear there anyway.
 	if AudioServer.get_driver_name() != "Dummy":

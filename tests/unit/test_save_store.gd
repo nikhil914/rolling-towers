@@ -122,3 +122,9 @@ func test_new_settings_survive_round_trip() -> void:
 	assert_eq(str(loaded.get_setting("theme_mode")), "dark")
 	assert_almost_eq(float(loaded.get_setting("text_scale")), 1.3, 0.001)
 	assert_true(bool(loaded.get_setting("reduce_motion")))
+
+
+func test_color_aid_defaults_off_for_old_saves() -> void:
+	var migrated: Dictionary = SaveStore.migrate({"version": 1, "settings": {"music_volume": 0.5}})
+	assert_false(bool(migrated["settings"]["color_aid"]))
+	assert_almost_eq(float(migrated["settings"]["music_volume"]), 0.5, 0.001)

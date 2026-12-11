@@ -48,6 +48,11 @@ func _init() -> void:
 		"line_base": Color(1, 0.35, 0.3, 0.9), "line_tower": Color(1, 0.78, 0.25, 0.8), "line_wall": Color(0.6, 0.8, 1, 0.75),
 		"valid": Color(1, 1, 1, 0.75), "invalid": Color(1, 0.45, 0.45, 0.55), "grid": Color(0, 0, 0, 0.2),
 		"building_ink": Color(0.08, 0.08, 0.1, 0.85)})
+	t.board_aid = {
+		"line_base": Color("d55e00"), "line_tower": Color("f0e442"), "line_wall": Color("56b4e9"),
+		"invalid": Color("e69f00"), "warning": Color("f0e442"), "hp_fill": Color("0072b2"),
+		"land_doomed": Color("e69f00"), "slowed": Color("cc79a7"),
+	}
 	var err: Error = ResourceSaver.save(t, UiTokens.DEFAULT_PATH)
 	print("saved tokens: ", error_string(err))
 	quit()

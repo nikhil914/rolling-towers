@@ -128,3 +128,13 @@ light = SubResource("Resource_g2sxw")
 dark = SubResource("Resource_qxf6e")
 board_light = SubResource("Resource_mruf5")
 board_dark = SubResource("Resource_ft2gf")
+board_aid = {
+"hp_fill": Color(0, 0.44705883, 0.69803923, 1),
+"invalid": Color(0.9019608, 0.62352943, 0, 1),
+"land_doomed": Color(0.9019608, 0.62352943, 0, 1),
+"line_base": Color(0.8352941, 0.36862746, 0, 1),
+"line_tower": Color(0.9411765, 0.89411765, 0.25882354, 1),
+"line_wall": Color(0.3372549, 0.7058824, 0.9137255, 1),
+"slowed": Color(0.8, 0.4745098, 0.654902, 1),
+"warning": Color(0.9411765, 0.89411765, 0.25882354, 1)
+}

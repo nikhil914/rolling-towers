@@ -45,7 +45,10 @@ static func pal() -> UiPalette:
 
 
 static func board() -> UiBoardPalette:
-	return tokens().board(is_dark())
+	var state: Dictionary = _state()
+	if not state.has("board"):
+		state["board"] = tokens().board(is_dark(), bool(_setting("color_aid", false)))
+	return state["board"] as UiBoardPalette
 
 
 static func color(role: StringName) -> Color:
@@ -86,6 +89,7 @@ static func refresh_theme() -> void:
 	var state: Dictionary = _state()
 	state["dark"] = mode == "dark" or (mode == "system" and DisplayServer.is_dark_mode_supported() and DisplayServer.is_dark_mode())
 	state["text_scale"] = float(_setting("text_scale", 1.0))
+	state.erase("board")
 	if state["theme"] == null:
 		state["theme"] = Theme.new()
 	_build(state["theme"] as Theme)
@@ -288,7 +292,22 @@ static func screen(root: Control, motif: StringName = &"dots", accent: Color = C
 	var column: VBoxContainer = VBoxContainer.new()
 	column.add_theme_constant_override("separation", int(space(3)))
 	margin.add_child(column)
+	focus_first.call_deferred(column)
 	return column
+
+
+## Gives keyboard and switch users a starting point. The focus ring stays
+## hidden until they move focus, so touch users never see it.
+static func focus_first(target: Variant) -> void:
+	if not is_instance_valid(target) or not (target as Control).is_inside_tree():
+		return
+	var root: Control = target as Control
+	var focused: Control = root.get_viewport().gui_get_focus_owner()
+	if focused != null:
+		return
+	var first: Control = root.find_next_valid_focus()
+	if first != null and root.is_ancestor_of(first):
+		first.grab_focus(true)
 
 
 ## Header row with an optional back button and a title. Returns the row so
@@ -411,7 +430,10 @@ static func overlay(parent: Node, title: String, lines: PackedStringArray, butto
 	box.add_child(buttons_row)
 	for i: int in buttons.size():
 		var entry: Array = buttons[i]
-		buttons_row.add_child(button(entry[0], entry[1], i == 0))
+		var b: Button = button(entry[0], entry[1], i == 0)
+		buttons_row.add_child(b)
+		if i == 0:
+			b.grab_focus.call_deferred(true)
 	return sheet
 
 

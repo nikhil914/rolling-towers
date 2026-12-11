@@ -86,3 +86,30 @@ func test_every_icon_name_draws() -> void:
 		canvas.add_child(g)
 	await wait_process_frames(2)
 	assert_eq(canvas.get_child_count(), UiIcons.NAMES.size())
+
+
+func test_color_aid_swaps_only_listed_roles_and_keeps_alpha() -> void:
+	for dark: bool in [false, true]:
+		var base: UiBoardPalette = tokens.board(dark)
+		var aided: UiBoardPalette = tokens.board(dark, true)
+		assert_ne(aided, base, "aid returns a copy")
+		assert_false(tokens.board_aid.is_empty(), "aid has colours")
+		for role: String in tokens.board_aid:
+			assert_true(role in base, role + " is a board role")
+			var want: Color = tokens.board_aid[role]
+			var got: Color = aided.get(role) as Color
+			assert_almost_eq(got.r, want.r, 0.001, role)
+			assert_almost_eq(got.a, (base.get(role) as Color).a, 0.001, role + " alpha")
+		assert_eq(aided.ground, base.ground, "other roles unchanged")
+		assert_ne(base.line_base, tokens.board_aid["line_base"] as Color, "base palette not changed")
+
+
+func test_color_aid_damage_lines_differ_in_lightness() -> void:
+	# Lightness survives every kind of colour blindness, so the three damage
+	# lines must differ in it, not only in hue.
+	var lines: Array[Color] = []
+	for role: String in ["line_base", "line_tower", "line_wall"]:
+		lines.append(tokens.board_aid[role] as Color)
+	for i: int in lines.size():
+		for j: int in range(i + 1, lines.size()):
+			assert_gte(UiPalette.contrast(lines[i], lines[j]), 1.5, "lines %d and %d" % [i, j])
