@@ -3,6 +3,11 @@ name: Release APK
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Version tag to create and release, for example v1.7.0
+        required: true
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -13,6 +18,7 @@ permissions:
 
 env:
   GODOT_VERSION: 4.6.3
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   apk:
@@ -68,7 +74,7 @@ jobs:
           tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
           ks="$RUNNER_TEMP/release.keystore"
           echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
-          apk="build/rolling-towers-${GITHUB_REF_NAME#v}.apk"
+          apk="build/rolling-towers-${TAG#v}.apk"
           "$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
           "$tools/apksigner" sign --ks "$ks" --ks-pass env:KEYSTORE_PASSWORD \
             --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
@@ -81,6 +87,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          notes="docs/store/release-notes/${GITHUB_REF_NAME}.md"
+          notes="docs/store/release-notes/${TAG}.md"
           if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
-          gh release create "$GITHUB_REF_NAME" "$APK" --title "Rolling Towers ${GITHUB_REF_NAME#v}" "$@"
+          gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "Rolling Towers ${TAG#v}" "$@"
