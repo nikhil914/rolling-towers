@@ -1,0 +1,149 @@
+class_name SaveStore
+extends RefCounted
+## Versioned save data kept as a Dictionary and written to JSON.
+
+const VERSION: int = 1
+const DEFAULT_PATH: String = "user://save.json"
+
+var path: String
+var data: Dictionary = {}
+
+
+func _init(file_path: String = DEFAULT_PATH) -> void:
+	path = file_path
+	data = defaults()
+
+
+static func defaults() -> Dictionary:
+	return {
+		"version": VERSION,
+		"coins": 0,
+		"unlocks": [],
+		"games": {},
+		"settings": default_settings(),
+	}
+
+
+static func default_settings() -> Dictionary:
+	return {
+		"music_volume": 0.8,
+		"sfx_volume": 0.8,
+		"haptics": true,
+		"slow_motion": true,
+	}
+
+
+## Brings any older save up to VERSION. Version 0 had no version field and
+## kept best stars in a flat "stars" map.
+static func migrate(raw: Dictionary) -> Dictionary:
+	var out: Dictionary = raw.duplicate(true)
+	var version: int = int(out.get("version", 0))
+	if version < 1:
+		var games: Dictionary = {}
+		var old_stars: Dictionary = out.get("stars", {})
+		for game_id: String in old_stars:
+			games[game_id] = {"best_score": 0, "best_stars": int(old_stars[game_id])}
+		out.erase("stars")
+		out["games"] = games
+		version = 1
+	var base: Dictionary = defaults()
+	for key: String in base:
+		if not out.has(key):
+			out[key] = base[key]
+	var settings: Dictionary = out["settings"]
+	var base_settings: Dictionary = default_settings()
+	for key: String in base_settings:
+		if not settings.has(key):
+			settings[key] = base_settings[key]
+	out["coins"] = int(out["coins"])
+	out["version"] = version
+	return out
+
+
+func load_file() -> void:
+	if not FileAccess.file_exists(path):
+		data = defaults()
+		return
+	var text: String = FileAccess.get_file_as_string(path)
+	var json: JSON = JSON.new()
+	if json.parse(text) == OK and json.data is Dictionary:
+		data = migrate(json.data)
+	else:
+		push_warning("Save file unreadable, starting fresh: %s" % path)
+		data = defaults()
+
+
+func save_file() -> bool:
+	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	if file == null:
+		push_error("Cannot write save file: %s" % path)
+		return false
+	file.store_string(JSON.stringify(data, "\t"))
+	file.close()
+	return true
+
+
+func get_coins() -> int:
+	return int(data["coins"])
+
+
+func set_coins(value: int) -> void:
+	data["coins"] = maxi(value, 0)
+
+
+func is_unlocked(game_id: String) -> bool:
+	var unlocks: Array = data["unlocks"]
+	return unlocks.has(game_id)
+
+
+func unlock(game_id: String) -> void:
+	var unlocks: Array = data["unlocks"]
+	if not unlocks.has(game_id):
+		unlocks.append(game_id)
+
+
+func _game_entry(game_id: String) -> Dictionary:
+	var games: Dictionary = data["games"]
+	if not games.has(game_id):
+		games[game_id] = {"best_score": 0, "best_stars": 0}
+	return games[game_id]
+
+
+func get_best_stars(game_id: String) -> int:
+	return int(_game_entry(game_id)["best_stars"])
+
+
+func get_best_score(game_id: String) -> int:
+	return int(_game_entry(game_id)["best_score"])
+
+
+## Keeps the best score and best stars seen so far. Returns true if either improved.
+func record_result(game_id: String, score: int, stars: int) -> bool:
+	var entry: Dictionary = _game_entry(game_id)
+	var improved: bool = false
+	if score > int(entry["best_score"]):
+		entry["best_score"] = score
+		improved = true
+	if stars > int(entry["best_stars"]):
+		entry["best_stars"] = stars
+		improved = true
+	return improved
+
+
+## Free-form per-game values, such as stars per map.
+func get_game_value(game_id: String, key: String, fallback: Variant) -> Variant:
+	return _game_entry(game_id).get(key, fallback)
+
+
+func set_game_value(game_id: String, key: String, value: Variant) -> void:
+	_game_entry(game_id)[key] = value
+
+
+func get_setting(key: String) -> Variant:
+	var settings: Dictionary = data["settings"]
+	return settings.get(key, default_settings().get(key))
+
+
+func set_setting(key: String, value: Variant) -> void:
+	var settings: Dictionary = data["settings"]
+	settings[key] = value
