@@ -9,9 +9,9 @@ func _ready() -> void:
 	var info: GameInfo = GameCatalog.load_default().find(GAME_ID)
 	var column: VBoxContainer = UI.screen(self, info.motif, info.accent)
 	UI.header(column, info.title, Router.goto_menu)
-	var rules: Label = UI.label(Strings.ISLAND_RULES, &"Muted")
-	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(rules)
+	var tagline: Label = UI.label(info.tagline, &"Muted")
+	tagline.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	column.add_child(tagline)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
