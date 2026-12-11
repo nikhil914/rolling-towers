@@ -258,11 +258,13 @@ func _build_hud() -> void:
 		swatch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		swatch.offset_top = -UI.px(4.0)
 		b.add_child(swatch)
+		b.accessibility_description = Strings.BUY_A11Y
 		b.button_down.connect(_begin_buy.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
 	_wall_button = UI.button(Strings.WALL_PRICE % config.wall_cost, func() -> void: pass)
 	_wall_button.custom_minimum_size = Vector2(UI.px(73.0), UI.min_touch())
+	_wall_button.accessibility_description = Strings.BUY_A11Y
 	_wall_button.button_down.connect(_begin_wall)
 	row.add_child(_wall_button)
 	row.add_child(VSeparator.new())
@@ -435,10 +437,12 @@ func _update_ghost(point: Vector2) -> void:
 	if spot == -1:
 		_ghost.position = point
 		_ghost.modulate = UI.board().invalid
+		_ghost.set("blocked", true)
 		return
 	_ghost_spot = spot
 	_ghost.position = map_def.spots[spot]
 	_ghost.modulate = UI.board().valid
+	_ghost.set("blocked", false)
 	_preview = game.fire_preview(map_def.spots[spot], _buy_def)
 
 
@@ -448,6 +452,7 @@ func _draw_wall_ghost(point: Vector2) -> void:
 	_ghost.position = point
 	_ghost.queue_redraw()
 	_ghost.modulate = UI.board().valid if _ghost_point != Vector2.INF else UI.board().invalid
+	_ghost.set("blocked", _ghost_point == Vector2.INF)
 	if _ghost.get_child_count() == 0:
 		var block: Polygon2D = Polygon2D.new()
 		var r: float = config.wall_radius

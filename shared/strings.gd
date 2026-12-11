@@ -42,6 +42,25 @@ const TUTORIAL_RESET: String = "Show again"
 const TUTORIAL_RESET_DONE: String = "Hints will show"
 const ON: String = "On"
 const OFF: String = "Off"
+const COLOR_AID: String = "Colour-blind aid"
+const COLOR_AID_NOTE: String = "Uses colours that stay apart for most kinds of colour blindness."
+const ABOUT: String = "About"
+const PRIVACY_POLICY: String = "Privacy policy"
+const PRIVACY_URL: String = "https://nikhil914.github.io/rolling-towers/privacy/"
+const OPENS_BROWSER: String = "Opens in your browser."
+const CREDITS: String = "Credits"
+const VERSION_LINE: String = "Version %s"
+
+# Credits
+const CREDITS_INTRO: String = "Made with free and open tools. Thank you to their authors."
+const CREDITS_ENGINE: String = "Game engine"
+const CREDITS_FONT: String = "Font"
+const CREDITS_AUDIO: String = "Sounds and music"
+const CREDITS_AUDIO_BY: String = "Made for this game"
+const CREDITS_ART: String = "Art"
+const CREDITS_ART_BY: String = "Drawn in code for this game"
+const CREDITS_LICENCE: String = "Licence: %s"
+const CREDITS_ENGINE_PARTS: String = "The engine includes these open-source parts, each under its own licence: %s"
 
 # Level select
 const WAVES: String = "%d waves"
@@ -121,6 +140,11 @@ const BEST_LINE: String = "Best %d"
 const BEST_NEW: String = "Best %d  (new)"
 const ISLAND_DONE: String = "Island complete"
 const PLAY_AGAIN: String = "Play again"
+const CELL_A11Y: String = "Row %d, column %d, %s"
+const CELL_WATER: String = "water"
+const CELL_EMPTY: String = "empty land"
+const CELL_DOOMED: String = ", floods soon"
+const BUY_A11Y: String = "Drag onto the board to place it."
 
 
 ## "+3" or "-2".

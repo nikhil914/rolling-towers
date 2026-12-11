@@ -214,6 +214,7 @@ func _build_hud() -> void:
 		swatch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
 		swatch.offset_top = -UI.px(4.0)
 		b.add_child(swatch)
+		b.accessibility_description = Strings.BUY_A11Y
 		b.button_down.connect(_begin_buy.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
@@ -461,6 +462,7 @@ func _update_ghost(point: Vector2) -> void:
 	if hit.is_empty():
 		_ghost.position = point
 		_ghost.modulate = UI.board().invalid
+		_ghost.set("blocked", true)
 		_buy_point = Vector2.INF
 		return
 	var rail: int = hit[0]
@@ -468,6 +470,7 @@ func _update_ghost(point: Vector2) -> void:
 	_ghost.position = game.rails[rail].sample_baked(off)
 	var ok: bool = game.can_place(_buy_def, rail, off)
 	_ghost.modulate = UI.board().valid if ok else UI.board().invalid
+	_ghost.set("blocked", not ok)
 	_buy_point = Vector2(rail, off) if ok else Vector2.INF
 
 

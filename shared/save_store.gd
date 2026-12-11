@@ -34,6 +34,7 @@ static func default_settings() -> Dictionary:
 		"reduce_motion": false,
 		"theme_mode": "system",
 		"text_scale": 1.0,
+		"color_aid": false,
 	}
 
 

@@ -34,6 +34,11 @@ const DEFAULT_PATH: String = "res://shared/ui/tokens.tres"
 @export var dark: UiPalette
 @export var board_light: UiBoardPalette
 @export var board_dark: UiBoardPalette
+## Board colours swapped in by the colour-blind aid setting: role -> Color.
+## Picked from a palette that stays distinct for the common kinds of colour
+## blindness, so damage lines, warnings and flood tiles do not rely on red
+## against green or orange.
+@export var board_aid: Dictionary = {}
 
 @export_group("Pieces")
 ## How far a picked-up piece rises, in dp.
@@ -78,5 +83,13 @@ func palette(dark_mode: bool) -> UiPalette:
 	return dark if dark_mode else light
 
 
-func board(dark_mode: bool) -> UiBoardPalette:
-	return board_dark if dark_mode else board_light
+func board(dark_mode: bool, aid: bool = false) -> UiBoardPalette:
+	var base: UiBoardPalette = board_dark if dark_mode else board_light
+	if not aid:
+		return base
+	var out: UiBoardPalette = base.duplicate() as UiBoardPalette
+	for role: String in board_aid:
+		var c: Color = board_aid[role]
+		var old: Color = out.get(role) as Color
+		out.set(role, Color(c, old.a))
+	return out

@@ -7,6 +7,13 @@ const RADIUS: float = 34.0
 
 var tower: TdTower
 var show_range: bool = false
+## A ghost that cannot be placed here draws a cross, so the state does not
+## rely on its tint alone.
+var blocked: bool = false:
+	set(value):
+		if value != blocked:
+			blocked = value
+			queue_redraw()
 var motion: PieceMotion = PieceMotion.new(UI.tokens(), UI.reduce_motion())
 var _last_global: Vector2 = Vector2.INF
 var _was_held: bool = false
@@ -42,6 +49,7 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	if tower == null:
+		_draw_blocked()
 		return
 	var b: UiBoardPalette = UI.board()
 	var def: TdTowerDef = tower.def
@@ -77,6 +85,17 @@ func _draw() -> void:
 	if tower.moving:
 		draw_arc(Vector2.ZERO, RADIUS + 10.0, 0.0, TAU, 32, Color(b.cursor, 0.8), 3.0, true)
 	draw_set_transform(Vector2.ZERO)
+	_draw_blocked()
+
+
+func _draw_blocked() -> void:
+	if not blocked:
+		return
+	var arm: float = RADIUS * 0.8
+	var ink: Color = UI.board().piece_edge
+	for dir: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+		draw_line(-dir * arm, dir * arm, Color(ink, 1.0), 9.0, true)
+		draw_line(-dir * arm, dir * arm, UI.board().cursor, 4.0, true)
 
 
 func _shape(id: String) -> PackedVector2Array:
