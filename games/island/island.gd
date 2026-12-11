@@ -27,14 +27,11 @@ func _ready() -> void:
 	daily = IslandSession.daily
 	_seed = IslandGame.daily_seed(Time.get_date_dict_from_system()) if daily else int(Time.get_unix_time_from_system())
 	game = IslandGame.new(rules, _seed)
-	var column: VBoxContainer = UI.screen(self)
-	var header: HBoxContainer = HBoxContainer.new()
-	column.add_child(header)
-	header.add_child(UI.button("Back", func() -> void: Router.goto(MENU_SCENE)))
-	var title: Label = UI.label("Daily island" if daily else "Tiny Island Builder", 52, UI.ACCENT)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	header.add_child(title)
-	_score_label = UI.label("", 48)
+	var info: GameInfo = GameCatalog.load_default().find(GAME_ID)
+	var column: VBoxContainer = UI.screen(self, info.motif, info.accent)
+	var header: HBoxContainer = UI.header(column, Strings.DAILY_ISLAND if daily else info.title, func() -> void: Router.goto(MENU_SCENE))
+	_score_label = UI.label("", &"Headline")
+	_score_label.accessibility_live = DisplayServer.LIVE_POLITE
 	header.add_child(_score_label)
 
 	var body: HBoxContainer = HBoxContainer.new()
@@ -45,18 +42,18 @@ func _ready() -> void:
 	body.add_child(board_holder)
 	_board = IslandBoard.new()
 	_board.game = game
-	_board.cell_size = 88.0
+	_board.cell_size = _fit_cell_size()
 	_board.cell_tapped.connect(_on_cell)
 	board_holder.add_child(_board)
 
 	var side: VBoxContainer = VBoxContainer.new()
 	side.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(side)
-	_turn_label = UI.label("")
+	_turn_label = UI.label("", &"Title")
 	side.add_child(_turn_label)
-	_flood_label = UI.label("", UI.FONT_SIZE, Color("ffab91"))
+	_flood_label = UI.label("", &"Danger")
 	side.add_child(_flood_label)
-	side.add_child(UI.label("Pick a building:", 32, UI.MUTED))
+	side.add_child(UI.label(Strings.PICK_BUILDING, &"Muted"))
 	var offers: HBoxContainer = HBoxContainer.new()
 	side.add_child(offers)
 	_offer_group = ButtonGroup.new()
@@ -64,24 +61,34 @@ func _ready() -> void:
 		var b: Button = UI.button("", _on_offer.bind(i))
 		b.toggle_mode = true
 		b.button_group = _offer_group
-		b.custom_minimum_size = Vector2(220, 120)
+		b.custom_minimum_size = Vector2(UI.px(70.0), UI.min_touch())
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		offers.add_child(b)
 		_offer_buttons.append(b)
-	_likes_label = UI.label("", 28, UI.MUTED)
+	_likes_label = UI.label("", &"Muted")
 	_likes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_likes_label.custom_minimum_size.x = 600
+	_likes_label.custom_minimum_size.x = UI.px(200.0)
 	side.add_child(_likes_label)
-	_preview_label = UI.label("Then tap an empty tile.", 36)
+	_preview_label = UI.label(Strings.THEN_TAP)
+	_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_preview_label.accessibility_live = DisplayServer.LIVE_POLITE
 	side.add_child(_preview_label)
-	_place_button = UI.button("Build here", _place)
-	_place_button.custom_minimum_size = Vector2(360, 120)
+	_place_button = UI.button(Strings.BUILD_HERE, _place, true)
+	_place_button.custom_minimum_size = Vector2(UI.px(120.0), UI.min_touch())
 	side.add_child(_place_button)
 	_refresh()
 
 
+## Largest cell size that keeps the whole board (with its water margin) on screen.
+func _fit_cell_size() -> float:
+	var free_height: float = get_viewport_rect().size.y - UI.min_touch() - UI.space(3) * 3.0
+	return floorf(free_height / float(rules.size + 1))
+
+
 func _on_offer(index: int) -> void:
 	_selected_offer = index
+	for i: int in _offer_buttons.size():
+		_offer_buttons[i].theme_type_variation = &"PrimaryButton" if i == index else &""
 	_update_preview()
 
 
@@ -108,10 +115,13 @@ func _place() -> void:
 
 
 func _refresh() -> void:
-	_score_label.text = "Score %d" % game.score()
-	_turn_label.text = "Turn %d   Empty land %d" % [game.turn + 1, game.empty_land()]
+	_score_label.text = Strings.SCORE % game.score()
+	_turn_label.text = Strings.TURN_LINE % [game.turn + 1, game.empty_land()]
 	var flood: int = game.turns_to_flood()
-	_flood_label.text = "Outer ring floods in %d turn%s" % [flood, "" if flood == 1 else "s"] if flood > 0 else "The coast is safe now"
+	if flood <= 0:
+		_flood_label.text = Strings.COAST_SAFE
+	else:
+		_flood_label.text = Strings.FLOOD_IN_ONE if flood == 1 else Strings.FLOOD_IN % flood
 	for i: int in _offer_buttons.size():
 		var b: Button = _offer_buttons[i]
 		b.button_pressed = false
@@ -119,8 +129,14 @@ func _refresh() -> void:
 		if b.visible:
 			var def: IslandBuilding = rules.buildings[game.offers[i]]
 			b.text = def.display_name
-			b.add_theme_color_override("font_color", def.color)
-			b.add_theme_color_override("font_pressed_color", Color.BLACK)
+			b.theme_type_variation = &"PrimaryButton" if i == _selected_offer else &""
+			if b.get_child_count() == 0:
+				var swatch: ColorRect = ColorRect.new()
+				swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				swatch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+				swatch.offset_top = -UI.px(4.0)
+				b.add_child(swatch)
+			(b.get_child(0) as ColorRect).color = def.color
 	_update_preview()
 
 
@@ -130,20 +146,20 @@ func _update_preview() -> void:
 	_place_button.disabled = true
 	if _selected_offer < 0 or game.over:
 		_likes_label.text = ""
-		_preview_label.text = "Pick a building, then tap an empty tile."
+		_preview_label.text = Strings.PICK_THEN_TAP
 		_board.queue_redraw()
 		return
 	var kind: int = game.offers[_selected_offer]
 	_likes_label.text = _likes_text(kind)
 	var p: Dictionary = game.preview(kind, _preview_cell)
 	if not p["valid"]:
-		_preview_label.text = "Tap an empty tile."
+		_preview_label.text = Strings.TAP_EMPTY
 		_board.queue_redraw()
 		return
 	var points: int = p["points"]
-	_preview_label.text = "%s%d points here. Tap again to build." % ["+" if points >= 0 else "", points]
+	_preview_label.text = Strings.POINTS_HERE % Strings.signed(points)
 	if game.ring_of(_preview_cell) == game.floods_done and game.turns_to_flood() != -1:
-		_preview_label.text += "\nThis tile floods soon."
+		_preview_label.text += "\n" + Strings.FLOODS_SOON
 	_board.preview_cell = _preview_cell
 	_board.preview_kind = kind
 	_board.preview_neighbours = p["neighbours"]
@@ -154,13 +170,13 @@ func _update_preview() -> void:
 func _likes_text(kind: int) -> String:
 	var def: IslandBuilding = rules.buildings[kind]
 	var parts: PackedStringArray = []
-	parts.append("%s: %d on its own" % [def.display_name, def.base_points])
+	parts.append(Strings.ON_ITS_OWN % [def.display_name, def.base_points])
 	if def.water_bonus != 0:
-		parts.append("+%d per side on water" % def.water_bonus)
+		parts.append(Strings.WATER_BONUS % def.water_bonus)
 	for other: int in rules.buildings.size():
 		var points: int = rules.pair_points(kind, other)
 		if points != 0:
-			parts.append("%s %s%d" % [rules.buildings[other].display_name, "+" if points > 0 else "", points])
+			parts.append(Strings.PAIR_POINTS % [rules.buildings[other].display_name, Strings.signed(points)])
 	return ", ".join(parts)
 
 
@@ -179,10 +195,10 @@ func _finish() -> void:
 	var coins: int = stars * rules.coins_per_star
 	Economy.add(coins)
 	Save.write()
-	var lines: PackedStringArray = ["Final score %d" % score, UI.stars_text(stars), "Best %d%s" % [maxi(best, score), "  (new)" if new_best else ""]]
+	var lines: PackedStringArray = [Strings.FINAL_SCORE % score, UI.stars_text(stars), (Strings.BEST_NEW if new_best else Strings.BEST_LINE) % maxi(best, score)]
 	if coins > 0:
-		lines.append("+%d coins" % coins)
-	_overlay = UI.overlay(self, "Island complete", lines, [["Play again", func() -> void: Router.goto("res://games/island/play.tscn")], ["Menu", func() -> void: Router.goto(MENU_SCENE)]])
+		lines.append(Strings.COINS_GAINED % coins)
+	_overlay = UI.overlay(self, Strings.ISLAND_DONE, lines, [[Strings.PLAY_AGAIN, func() -> void: Router.goto("res://games/island/play.tscn")], [Strings.MENU, func() -> void: Router.goto(MENU_SCENE)]])
 
 
 func handle_back() -> bool:

@@ -8,9 +8,15 @@ var store: SaveStore = SaveStore.new()
 
 func _ready() -> void:
 	store.load_file()
+	settings_changed.connect(UI.refresh_theme)
+	UI.refresh_theme()
 	for game: GameInfo in GameCatalog.load_default().games:
 		if game.unlock_cost <= 0:
 			store.unlock(game.id)
+
+
+func _exit_tree() -> void:
+	UI.release()
 
 
 func write() -> void:

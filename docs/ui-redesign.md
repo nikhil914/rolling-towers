@@ -1,0 +1,70 @@
+# UI redesign
+
+The app's UI is being redesigned in seven phases, one pull request each. This file records the design choices, the audit and what each phase fixed.
+
+## Choices
+
+| Slot | Choice | Why |
+| --- | --- | --- |
+| Game name and one line | Rolling Towers: a strategy-puzzle anthology of small games (Rolling Towers, Friendly Fire Defense, Tiny Island Builder; Bridge on a Budget and Ant Colony Commander later) | From `docs/plan.md` and the store listing |
+| Stack | Godot 4.6.3, GDScript with static types, Compatibility renderer, Android only, landscape 1920x1080 canvas | `CLAUDE.md` |
+| Monetization | None. No ads, purchases, energy, lives or timers in any mode | `docs/store/monetization-options.md`: v1.0 ships with no ads or SDKs |
+| Levels per world | One world per game. Each game is a chapter with its own accent colour and background motif (rails, targets, waves). The two TD games have three maps each | Level data is not changed by the redesign |
+| Hint rule | Tiny Island Builder gets a "best spot" hint: the first one in a run is free, later ones cost coins (amount in data). The two TD games teach with pointing hints only, since a real-time defence has no single right move | Coins are earned only by playing, so hints never need money |
+| Theme | A wooden toy set on a play mat. Towers are toy pieces that roll on toy tracks; the island is a board-game tile set. Warm paper colours by day, a dark felt table by night | Rolling on rails is the core rule, and toy track pieces read as "this slides along here" without text |
+| Mood | Calm and tactile: soft paper backgrounds, rounded shapes, low-saturation boards with bright pieces, one celebration at the end of a level | `CLAUDE.md` forbids naming or copying existing games, so mood references are described in words rather than by app name |
+
+### Design tokens
+
+Tokens live in `shared/ui/tokens.tres` (built by `tools/make_ui_tokens.gd`). The theme is built from them in `shell/ui.gd`.
+
+- Units: tokens are in dp. The canvas is 1080 px tall, and most phones are 360 dp or more tall in landscape, so 1 dp = 3 canvas px. A 48 dp target is 144 px.
+- Colour roles, light and dark: bg, surface, surface_alt, outline, primary, on_primary, accent, on_accent, success, danger, text, text_muted, scrim. Contrast is checked by `tests/unit/test_ui_tokens.gd` (text 4.5:1 or more, status colours 3:1 or more).
+- Spacing 4, 8, 12, 16, 24 dp. Radii 8, 14, 24 dp. One elevation (4 dp shadow).
+- Type scale in sp: Caption 12, Body 14, Button 15, Hud 15, Title 18, Headline 22, Display 32. A Text size setting scales it by 1, 1.15 or 1.3, since Godot cannot read Android's font scale.
+- Motion: 150, 250 and 300 ms. Reduce motion halves distances and durations; it is on when the player turns it on or the system asks for less animation.
+- Fonts: Fredoka (display) and Nunito (body), both SIL OFL, bundled in `shared/ui/fonts/`.
+- Per-game accent and motif in `shared/game_catalog.tres`.
+- Icons are drawn in code (`shared/ui/ui_icons.gd`), never emoji.
+- Every player-facing string of the screens is in `shared/strings.gd`.
+
+## Audit
+
+Found before any change. Status is updated by each phase.
+
+| Id | Where | Problem | Fix | Phase |
+| --- | --- | --- | --- | --- |
+| A1 | All screens | Touch targets were 96 px, about 32 to 37 dp on common phones. Below 48 dp | 48 dp minimum from tokens (144 px) | 1 |
+| A2 | `shell/ui.gd`, game scripts | Hard-coded colours, font sizes and margins in every screen; 28 colour literals in game views | Design tokens and a theme built from them; board colours move to tokens in phase 3 | 1, 3 |
+| A3 | All screens | Engine fallback font only | Bundled display and body fonts | 1 |
+| A4 | All screens | No dark mode; no text size option | Light and dark palettes, System/Light/Dark setting, Text size setting | 1 |
+| A5 | Muted text | `#95a5a6` on `#2c3e50` is about 3.9:1, below 4.5:1 | New palettes, contrast tested | 1 |
+| A6 | Game scripts | Strings scattered through scripts | `shared/strings.gd` | 1 |
+| A7 | Shake on leaks and base hits | Always on; no reduce-motion option | Reduce motion setting and system flag halve shake | 1 |
+| A8 | Play HUDs | Text buttons for pause; stats drawn straight on the map with a black outline | Icon buttons and a stats chip | 1, 3 |
+| A9 | Main menu | Bridge on a Budget and Ant Colony Commander can be bought for 1000 coins and open a "Coming soon" screen | Show them as coming soon with no purchase | 2 |
+| A10 | Main menu | No Continue; no splash | Home with Continue to the last played level | 2 |
+| A11 | Level select | Flat row of cards; locked maps show a disabled "Locked" button (dead button); no current-level marker | Node path map with stars, dimmed locks and a gently pulsing current node | 2 |
+| A12 | Tiny Island menu, TD bottom bars | Always-on rules paragraphs and instruction lines | Teach by doing with one pointing hint at a time on first play | 2 |
+| A13 | Rolling Towers hints | Text banner instead of pointing at the target | Pointing hand hint | 2 |
+| A14 | Tiny Island board | 88 px cells (about 29 dp) and the board ran off screen on 16:9 | Board fits the screen; drag to aim with a lifted cursor and confirm, so small cells are forgiving | 1, 3 |
+| A15 | Towers | No pick-up, landing or invalid-drop feedback beyond a ring | Piece poses: idle, lift, move lean, land squash, invalid bonk, win hop | 3 |
+| A16 | Results | Centred text panel; loss does not show why | Win sheet with star beat and next-level call to action; loss sheet names and highlights the cause | 4 |
+| A17 | Quit prompt | System dialog with small buttons | Themed sheet | 4 |
+| A18 | Tiny Island | No hint | Best-spot hint with a free first use | 4 |
+| A19 | Audio | `Audio.play_sfx` is called but no sound files exist, so the game is silent | Original synthesized SFX, credited | 5 |
+| A20 | Haptics | One 20 ms buzz on place and upgrade only | Tick on move, double tick on invalid, pattern on win | 5 |
+| A21 | Effects | No particles or celebration | Pooled particle layer, 40 max, 1.2 s max | 5 |
+| A22 | Accessibility | No screen-reader names; island board is a custom drawing with no semantics; island buildings told apart by colour and two letters | Names on every control, a focusable button per island cell, shape and pattern cues | 6 |
+| A23 | Settings | No colour-blind option, tutorial reset, privacy policy link or credits | Added | 6 |
+| A24 | Settings | Volume sliders write the save file on every drag step | Write on release | 6 |
+| A25 | Keyboard | No focus path through menus | Focus order and visible focus rings | 1, 6 |
+| A26 | Island | A run in progress is lost if the app is killed | Deferred: saving a run needs a save format for the island state | Deferred |
+| A27 | TD games | No undo | Not a defect: selling refunds 70% and acts as undo; real-time play has no single step to undo | n/a |
+| A28 | Debug overlay | FPS line on screen | Debug builds only; release builds never show it | n/a |
+
+## Phase log
+
+### Phase 1: audit, tokens, theme and fonts
+
+Version 1.1.0. Fixed A1 to A8 for the shell and the HUD chrome, and A14 in part (the board now fits on screen).

@@ -70,10 +70,10 @@ func _unhandled_input(event: InputEvent) -> void:
 func _ask_quit() -> void:
 	if _quit_dialog == null:
 		_quit_dialog = ConfirmationDialog.new()
-		_quit_dialog.title = "Quit"
-		_quit_dialog.dialog_text = "Quit the game?"
-		_quit_dialog.ok_button_text = "Quit"
-		_quit_dialog.cancel_button_text = "Stay"
+		_quit_dialog.title = Strings.QUIT_TITLE
+		_quit_dialog.dialog_text = Strings.QUIT_TEXT
+		_quit_dialog.ok_button_text = Strings.QUIT_OK
+		_quit_dialog.cancel_button_text = Strings.QUIT_CANCEL
 		_quit_dialog.theme = UI.make_theme()
 		_quit_dialog.confirmed.connect(_quit)
 		add_child(_quit_dialog)
