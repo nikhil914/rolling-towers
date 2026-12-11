@@ -46,6 +46,7 @@ func _ready() -> void:
 	_board.game = game
 	_board.cell_size = _fit_cell_size()
 	_board.cell_tapped.connect(_on_cell)
+	_board.cell_aimed.connect(_on_aim)
 	board_holder.add_child(_board)
 
 	var side: VBoxContainer = VBoxContainer.new()
@@ -107,9 +108,22 @@ func _on_cell(cell: Vector2i) -> void:
 	_update_preview()
 
 
+## Dragging over the board only moves the preview; it never builds.
+func _on_aim(cell: Vector2i) -> void:
+	if game.over or _overlay != null:
+		return
+	_preview_cell = cell
+	_update_preview()
+
+
 func _place() -> void:
+	var water_before: int = _water_count()
+	var placed_at: Vector2i = _preview_cell
 	if _selected_offer < 0 or not game.place(_selected_offer, _preview_cell):
 		return
+	_board.animate_place(placed_at)
+	if _water_count() > water_before:
+		_board.animate_flood(_new_water(water_before))
 	Audio.play_sfx("place")
 	Audio.vibrate(20)
 	_selected_offer = -1
@@ -121,6 +135,22 @@ func _place() -> void:
 	if game.over:
 		_finish()
 	_refresh()
+
+
+func _water_count() -> int:
+	return game.cells.count(IslandGame.WATER)
+
+
+## Cells of the ring that just flooded.
+func _new_water(_before: int) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	var ring: int = game.floods_done - 1
+	for y: int in rules.size:
+		for x: int in rules.size:
+			var cell: Vector2i = Vector2i(x, y)
+			if game.ring_of(cell) == ring and game.at(cell) == IslandGame.WATER:
+				out.append(cell)
+	return out
 
 
 func _refresh() -> void:
