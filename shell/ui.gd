@@ -44,6 +44,10 @@ static func pal() -> UiPalette:
 	return tokens().palette(bool(_state()["dark"]))
 
 
+static func board() -> UiBoardPalette:
+	return tokens().board(is_dark())
+
+
 static func color(role: StringName) -> Color:
 	return pal().get(role) as Color
 
