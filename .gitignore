@@ -1,0 +1,12 @@
+# Godot
+.godot/
+/android/
+export.cfg
+export_credentials.cfg
+build/
+*.aab
+*.apk
+
+# Signing
+*.keystore
+*.jks
