@@ -47,6 +47,8 @@ https://nikhil914.github.io/rolling-towers/privacy/
 
 ## Store graphics needed
 
-- App icon 512x512 (the current icon is a placeholder)
-- Feature graphic 1024x500
-- At least 4 landscape phone screenshots: rail drag mid-wave, upgrade bar, Friendly Fire red preview lines, an island mid-game
+- App icon 512x512: `docs/store/graphics/icon_512.png`
+- Feature graphic 1024x500: `docs/store/graphics/feature_graphic.png`
+- Landscape phone screenshots, 1920x1080: `docs/store/screenshots/` (Rolling Towers mid-wave, Friendly Fire mid-wave, an island mid-game, a cleared map, the home screen, dark theme)
+
+The icon, the launcher icon layers in `art/icon/` and the feature graphic are drawn by `tools/make_store_art.gd`. The screenshots come from `tools/screenshots.gd`. Both need a display, for example `xvfb-run`.
