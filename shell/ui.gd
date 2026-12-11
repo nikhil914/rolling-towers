@@ -320,8 +320,17 @@ static func button(text: String, on_pressed: Callable, primary: bool = false) ->
 	b.custom_minimum_size = Vector2(min_touch() * 2.0, min_touch())
 	if primary:
 		b.theme_type_variation = &"PrimaryButton"
+	b.pressed.connect(tap_feedback)
 	b.pressed.connect(on_pressed)
 	return b
+
+
+## Short click sound for buttons.
+static func tap_feedback() -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var audio: Node = tree.root.get_node_or_null("Audio") if tree != null else null
+	if audio != null:
+		audio.call("play_sfx", "tap")
 
 
 ## Square icon button. The text becomes its tooltip and screen-reader name.
@@ -335,6 +344,7 @@ static func icon_button(icon: StringName, text: String, on_pressed: Callable, pr
 	var glyph: UiGlyph = UiGlyph.new(icon, &"on_primary" if primary else &"text")
 	glyph.set_anchors_preset(Control.PRESET_FULL_RECT)
 	b.add_child(glyph)
+	b.pressed.connect(tap_feedback)
 	b.pressed.connect(on_pressed)
 	return b
 
@@ -405,6 +415,13 @@ static func overlay(parent: Node, title: String, lines: PackedStringArray, butto
 	return sheet
 
 
+static func _star_chime(index: int) -> void:
+	var tree: SceneTree = Engine.get_main_loop() as SceneTree
+	var audio: Node = tree.root.get_node_or_null("Audio") if tree != null else null
+	if audio != null:
+		audio.call("play_sfx", "star", pow(2.0, index * 4.0 / 12.0))
+
+
 ## Earned stars grow in one after another; skipped with reduce motion.
 static func _pop_stars(row: HBoxContainer, earned: int) -> void:
 	if reduce_motion() or earned <= 0:
@@ -416,5 +433,6 @@ static func _pop_stars(row: HBoxContainer, earned: int) -> void:
 		star.scale = Vector2.ZERO
 		var t: Tween = star.create_tween()
 		t.tween_interval(tokens().motion_slow + step * i * 2.0)
+		t.tween_callback(_star_chime.bind(i))
 		t.tween_property(star, "scale", Vector2.ONE * 1.25, step).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		t.tween_property(star, "scale", Vector2.ONE, step)
