@@ -7,7 +7,7 @@ const FADE_SECONDS: float = 0.25
 
 var _fade: ColorRect
 var _busy: bool = false
-var _quit_dialog: ConfirmationDialog
+var _quit_sheet: UiSheet
 
 
 func _ready() -> void:
@@ -47,6 +47,9 @@ func goto_menu() -> void:
 func go_back() -> void:
 	if _busy:
 		return
+	if _quit_sheet != null:
+		_close_quit()
+		return
 	var current: Node = get_tree().current_scene
 	if current != null and current.has_method("handle_back") and bool(current.call("handle_back")):
 		return
@@ -68,16 +71,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _ask_quit() -> void:
-	if _quit_dialog == null:
-		_quit_dialog = ConfirmationDialog.new()
-		_quit_dialog.title = Strings.QUIT_TITLE
-		_quit_dialog.dialog_text = Strings.QUIT_TEXT
-		_quit_dialog.ok_button_text = Strings.QUIT_OK
-		_quit_dialog.cancel_button_text = Strings.QUIT_CANCEL
-		_quit_dialog.theme = UI.make_theme()
-		_quit_dialog.confirmed.connect(_quit)
-		add_child(_quit_dialog)
-	_quit_dialog.popup_centered()
+	if _quit_sheet != null:
+		return
+	var holder: Control = Control.new()
+	holder.set_anchors_preset(Control.PRESET_FULL_RECT)
+	holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(holder)
+	move_child(holder, 0)
+	_quit_sheet = UI.overlay(holder, Strings.QUIT_TEXT, [], [[Strings.QUIT_CANCEL, _close_quit], [Strings.QUIT_OK, _quit]])
+	_quit_sheet.closed.connect(holder.queue_free)
+
+
+func _close_quit() -> void:
+	if _quit_sheet != null:
+		_quit_sheet.close()
+		_quit_sheet = null
 
 
 func _quit() -> void:

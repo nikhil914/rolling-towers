@@ -157,6 +157,14 @@ static func _build(t: Theme) -> void:
 	bar.content_margin_left = space(4)
 	bar.content_margin_right = space(4)
 	t.set_stylebox("panel", "Bar", bar)
+	t.set_type_variation("Sheet", "PanelContainer")
+	var sheet: StyleBoxFlat = _box(p.surface, px(tk.radius_large_dp), space(4))
+	sheet.corner_radius_bottom_left = 0
+	sheet.corner_radius_bottom_right = 0
+	sheet.content_margin_bottom = space(3)
+	sheet.shadow_color = Color(0, 0, 0, 0.2)
+	sheet.shadow_size = int(px(tk.elevation_dp) * 2.0)
+	t.set_stylebox("panel", "Sheet", sheet)
 	t.set_type_variation("Chip", "PanelContainer")
 	var chip: StyleBoxFlat = _box(Color(p.surface, 0.92), px(tk.radius_large_dp), space(2))
 	chip.content_margin_left = space(3)
@@ -363,34 +371,50 @@ static func dp(node: CanvasItem, value: float) -> float:
 	return maxf(value * density / scale, value)
 
 
-## Dimmed full-screen panel with a title, lines of text and a row of buttons.
-## buttons holds [text, Callable] pairs; the first one is the primary action.
-static func overlay(parent: Node, title: String, lines: PackedStringArray, buttons: Array) -> Control:
-	var shade: ColorRect = ColorRect.new()
-	shade.color = pal().scrim
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.theme = make_theme()
-	parent.add_child(shade)
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.add_child(center)
-	var panel: PanelContainer = PanelContainer.new()
-	panel.custom_minimum_size.x = px(320.0)
-	center.add_child(panel)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
+## Bottom sheet with a title, optional stars, lines of text and a row of
+## buttons. buttons holds [text, Callable] pairs; the first is the primary
+## action. stars >= 0 shows a row of stars that pop in one by one.
+## tone colours the title: &"Success", &"Danger" or &"" for plain.
+static func overlay(parent: Node, title: String, lines: PackedStringArray, buttons: Array, stars: int = -1, tone: StringName = &"") -> UiSheet:
+	var sheet: UiSheet = UiSheet.new()
+	parent.add_child(sheet)
+	var box: VBoxContainer = sheet.body
 	var heading: Label = label(title, &"Headline")
+	if tone != &"":
+		heading.add_theme_color_override("font_color", color(&"success" if tone == &"Success" else &"danger"))
 	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	heading.accessibility_live = DisplayServer.LIVE_ASSERTIVE
 	box.add_child(heading)
+	if stars >= 0:
+		var row: HBoxContainer = stars_row(stars, 3, 36.0)
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		box.add_child(row)
+		_pop_stars(row, stars)
 	for line: String in lines:
-		var l: Label = label(line)
+		var l: Label = label(line, &"Muted")
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.custom_minimum_size.x = px(320.0)
 		box.add_child(l)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(row)
+	var buttons_row: HBoxContainer = HBoxContainer.new()
+	buttons_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	box.add_child(buttons_row)
 	for i: int in buttons.size():
 		var entry: Array = buttons[i]
-		row.add_child(button(entry[0], entry[1], i == 0))
-	return shade
+		buttons_row.add_child(button(entry[0], entry[1], i == 0))
+	return sheet
+
+
+## Earned stars grow in one after another; skipped with reduce motion.
+static func _pop_stars(row: HBoxContainer, earned: int) -> void:
+	if reduce_motion() or earned <= 0:
+		return
+	var step: float = tokens().motion_fast
+	for i: int in earned:
+		var star: Control = row.get_child(i) as Control
+		star.pivot_offset = star.custom_minimum_size * 0.5
+		star.scale = Vector2.ZERO
+		var t: Tween = star.create_tween()
+		t.tween_interval(tokens().motion_slow + step * i * 2.0)
+		t.tween_property(star, "scale", Vector2.ONE * 1.25, step).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		t.tween_property(star, "scale", Vector2.ONE, step)
