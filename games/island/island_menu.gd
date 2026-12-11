@@ -6,36 +6,34 @@ const PLAY_SCENE: String = "res://games/island/play.tscn"
 
 
 func _ready() -> void:
-	var column: VBoxContainer = UI.screen(self)
-	var header: HBoxContainer = HBoxContainer.new()
-	column.add_child(header)
-	header.add_child(UI.button("Back", Router.goto_menu))
-	header.add_child(UI.label("Tiny Island Builder", UI.TITLE_SIZE, UI.ACCENT))
-	var rules: Label = UI.label("Place one building per turn. Neighbours change the score. Every 5 turns the outer ring of land floods, twice, and takes its buildings with it. The game ends when no empty land is left.", 34, UI.MUTED)
+	var info: GameInfo = GameCatalog.load_default().find(GAME_ID)
+	var column: VBoxContainer = UI.screen(self, info.motif, info.accent)
+	UI.header(column, info.title, Router.goto_menu)
+	var rules: Label = UI.label(Strings.ISLAND_RULES, &"Muted")
 	rules.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(rules)
 	var row: HBoxContainer = HBoxContainer.new()
 	row.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	column.add_child(row)
-	row.add_child(_card("Free play", "A new island every time.", int(Save.store.get_game_value(GAME_ID, "best_free", 0)), false))
+	row.add_child(_card(Strings.FREE_PLAY, Strings.FREE_PLAY_TEXT, int(Save.store.get_game_value(GAME_ID, "best_free", 0)), false))
 	var today: int = IslandGame.daily_seed(Time.get_date_dict_from_system())
 	var daily_best: int = int(Save.store.get_game_value(GAME_ID, "best_daily", 0))
 	if int(Save.store.get_game_value(GAME_ID, "daily_seed", 0)) != today:
 		daily_best = 0
-	row.add_child(_card("Daily island", "Same offers for everyone today.", daily_best, true))
+	row.add_child(_card(Strings.DAILY_ISLAND, Strings.DAILY_TEXT, daily_best, true))
 
 
 func _card(title: String, text: String, best: int, daily: bool) -> Control:
 	var card: PanelContainer = PanelContainer.new()
 	card.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	card.custom_minimum_size.x = 640
+	card.custom_minimum_size.x = UI.px(220.0)
 	var box: VBoxContainer = VBoxContainer.new()
 	card.add_child(box)
-	box.add_child(UI.label(title, 52))
-	box.add_child(UI.label(text, 30, UI.MUTED))
-	box.add_child(UI.label("Best %d" % best, 32, UI.ACCENT))
-	box.add_child(UI.button("Play", _play.bind(daily)))
+	box.add_child(UI.label(title, &"Title"))
+	box.add_child(UI.label(text, &"Muted"))
+	box.add_child(UI.label(Strings.BEST % best, &"Primary"))
+	box.add_child(UI.button(Strings.PLAY, _play.bind(daily), true))
 	return card
 
 

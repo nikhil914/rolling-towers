@@ -4,7 +4,6 @@ extends Node2D
 const GAME_ID: String = "friendly_fire"
 const LEVELS_SCENE: String = "res://games/friendly_fire/main.tscn"
 const MAP_SIZE: Vector2 = Vector2(1920, 900)
-const BAR_HEIGHT: float = 180.0
 const SHAKE_SECONDS: float = 0.25
 const SHAKE_PIXELS: float = 10.0
 const LINE_COLORS: Dictionary = {
@@ -111,7 +110,7 @@ func handle_back() -> bool:
 
 func _fit_world() -> void:
 	var view: Vector2 = get_viewport_rect().size
-	var play_height: float = view.y - BAR_HEIGHT
+	var play_height: float = view.y - _bar_height()
 	_world_origin = Vector2((view.x - MAP_SIZE.x) * 0.5, maxf((play_height - MAP_SIZE.y) * 0.5, 0.0))
 	_world.position = _world_origin
 
@@ -167,9 +166,14 @@ func _draw_board() -> void:
 
 
 func _outlined(l: Label) -> Label:
-	l.add_theme_constant_override("outline_size", 8)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	l.theme = UI.make_theme()
+	l.add_theme_constant_override("outline_size", int(UI.px(3.0)))
+	l.add_theme_color_override("font_outline_color", UI.color(&"bg"))
 	return l
+
+
+func _bar_height() -> float:
+	return UI.min_touch() + UI.space(2) * 2.0
 
 
 func _build_hud() -> void:
@@ -177,50 +181,64 @@ func _build_hud() -> void:
 	var top: HBoxContainer = HBoxContainer.new()
 	top.theme = theme
 	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
-	top.offset_left = 24
-	top.offset_right = -24
-	top.offset_top = 16
+	top.offset_left = UI.space(4)
+	top.offset_right = -UI.space(4)
+	top.offset_top = UI.space(3)
 	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(top)
 	_top_bar = top
-	top.add_child(UI.button("Pause", _set_paused.bind(true)))
-	_speed_button = UI.button("1x", _toggle_speed)
-	_speed_button.custom_minimum_size.x = UI.MIN_TOUCH * 1.5
+	top.add_child(UI.icon_button(&"pause", Strings.PAUSE, _set_paused.bind(true)))
+	_speed_button = UI.button(Strings.SPEED % 1, _toggle_speed)
+	_speed_button.custom_minimum_size.x = UI.min_touch() * 1.5
 	top.add_child(_speed_button)
-	_wave_label = _outlined(UI.label(""))
-	_base_label = _outlined(UI.label(""))
-	_gold_label = _outlined(UI.label("", UI.FONT_SIZE, UI.ACCENT))
+	var stats: PanelContainer = PanelContainer.new()
+	stats.theme_type_variation = &"Chip"
+	stats.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	stats.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(stats)
+	var stat_row: HBoxContainer = HBoxContainer.new()
+	stat_row.add_theme_constant_override("separation", int(UI.space(4)))
+	stats.add_child(stat_row)
+	_wave_label = UI.label("", &"Hud")
+	_base_label = UI.label("", &"Hud")
+	_gold_label = UI.label("", &"Hud")
 	for l: Label in [_wave_label, _base_label, _gold_label]:
-		top.add_child(l)
+		l.accessibility_live = DisplayServer.LIVE_POLITE
+		stat_row.add_child(l)
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(spacer)
-	_next_button = UI.button("Start wave", func() -> void: game.sim.start_next_wave())
+	_next_button = UI.button(Strings.START_WAVE % 0, func() -> void: game.sim.start_next_wave(), true)
 	top.add_child(_next_button)
 
 	var bar: PanelContainer = PanelContainer.new()
 	bar.theme = theme
+	bar.theme_type_variation = &"Bar"
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -BAR_HEIGHT
+	bar.offset_top = -_bar_height()
 	_hud.add_child(bar)
 	_bottom_bar = bar
 	var row: HBoxContainer = HBoxContainer.new()
 	bar.add_child(row)
 	for def: TdTowerDef in config.towers:
-		var b: Button = UI.button("%s  %d" % [def.display_name, def.cost], func() -> void: pass)
-		b.custom_minimum_size = Vector2(260, 120)
-		b.add_theme_color_override("font_color", def.color.lightened(0.3))
-		b.add_theme_color_override("font_disabled_color", def.color.darkened(0.4))
+		var b: Button = UI.button(Strings.PRICE % [def.display_name, def.cost], func() -> void: pass)
+		b.custom_minimum_size = Vector2(UI.px(87.0), UI.min_touch())
+		var swatch: ColorRect = ColorRect.new()
+		swatch.color = def.color
+		swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		swatch.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+		swatch.offset_top = -UI.px(4.0)
+		b.add_child(swatch)
 		b.button_down.connect(_begin_buy.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
-	_wall_button = UI.button("Wall  %d" % config.wall_cost, func() -> void: pass)
-	_wall_button.custom_minimum_size = Vector2(220, 120)
+	_wall_button = UI.button(Strings.WALL_PRICE % config.wall_cost, func() -> void: pass)
+	_wall_button.custom_minimum_size = Vector2(UI.px(73.0), UI.min_touch())
 	_wall_button.button_down.connect(_begin_wall)
 	row.add_child(_wall_button)
 	row.add_child(VSeparator.new())
-	_bar_hint = UI.label("Missed shots keep flying. Watch the red lines.", 28, UI.MUTED)
+	_bar_hint = UI.label(Strings.FF_BAR_HINT, &"Muted")
 	_bar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(_bar_hint)
@@ -228,15 +246,15 @@ func _build_hud() -> void:
 	_select_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_select_box.alignment = BoxContainer.ALIGNMENT_END
 	row.add_child(_select_box)
-	_upgrade_button = UI.button("Upgrade", _upgrade_selected)
-	_sell_button = UI.button("Sell", _sell_selected)
+	_upgrade_button = UI.button(Strings.UPGRADE % 0, _upgrade_selected, true)
+	_sell_button = UI.button(Strings.SELL % 0, _sell_selected)
 	for b: Button in [_upgrade_button, _sell_button]:
-		b.custom_minimum_size = Vector2(250, 120)
+		b.custom_minimum_size = Vector2(UI.px(83.0), UI.min_touch())
 		_select_box.add_child(b)
 
 	if OS.is_debug_build():
-		_debug_label = _outlined(UI.label("", 24, Color.WHITE))
-		_debug_label.position = Vector2(24, 120)
+		_debug_label = _outlined(UI.label("", &"Caption"))
+		_debug_label.position = Vector2(UI.space(4), UI.min_touch() + UI.space(4) * 2.0)
 		_hud.add_child(_debug_label)
 
 
@@ -252,7 +270,7 @@ func _process(delta: float) -> void:
 			_accumulator = 0.0
 	if _shake_left > 0.0:
 		_shake_left -= delta / maxf(Engine.time_scale, 0.01)
-		var strength: float = SHAKE_PIXELS * maxf(_shake_left / SHAKE_SECONDS, 0.0)
+		var strength: float = UI.motion(SHAKE_PIXELS) * maxf(_shake_left / SHAKE_SECONDS, 0.0)
 		_world.position = _world_origin + Vector2(_fx_rng.randf_range(-1, 1), _fx_rng.randf_range(-1, 1)) * strength
 	_sync_towers()
 	_update_hud()
@@ -278,12 +296,12 @@ func _sync_towers() -> void:
 func _update_hud() -> void:
 	var sim: TdSim = game.sim
 	var runner: TdWaveRunner = sim.runner
-	_wave_label.text = "Wave %d/%d" % [runner.wave_index + 1, runner.wave_count()]
-	_base_label.text = "Base %d/%d" % [game.base_hp, config.base_hp]
-	_gold_label.text = "Gold %d" % sim.gold
+	_wave_label.text = Strings.WAVE % [runner.wave_index + 1, runner.wave_count()]
+	_base_label.text = Strings.BASE_HP % [game.base_hp, config.base_hp]
+	_gold_label.text = Strings.GOLD % sim.gold
 	var countdown: float = runner.seconds_to_next_wave(sim.time)
 	_next_button.visible = countdown > 0.0 and not sim.is_over()
-	_next_button.text = "Start wave (%d)" % ceili(countdown)
+	_next_button.text = Strings.START_WAVE % ceili(countdown)
 	for i: int in _buy_buttons.size():
 		_buy_buttons[i].disabled = config.towers[i].cost > sim.gold
 	_wall_button.disabled = config.wall_cost > sim.gold
@@ -291,9 +309,9 @@ func _update_hud() -> void:
 	_bar_hint.visible = _selected == null
 	if _selected != null:
 		var cost: int = _selected.next_upgrade_cost()
-		_upgrade_button.text = "Upgrade %d" % cost if cost >= 0 else "Max level"
+		_upgrade_button.text = Strings.UPGRADE % cost if cost >= 0 else Strings.MAX_LEVEL
 		_upgrade_button.disabled = cost < 0 or cost > sim.gold
-		_sell_button.text = "Sell +%d" % _selected.sell_value(config.sell_ratio)
+		_sell_button.text = Strings.SELL % _selected.sell_value(config.sell_ratio)
 	if _debug_label != null:
 		_debug_label.text = "FPS %d  enemies %d  shots %d  strays %d  time x%.2f" % [Engine.get_frames_per_second(), sim.enemies.size(), sim.projectiles.size(), sim.strays, Engine.time_scale]
 
@@ -446,7 +464,7 @@ func _sell_selected() -> void:
 
 func _toggle_speed() -> void:
 	speed = 2.0 if speed < 2.0 else 1.0
-	_speed_button.text = "%dx" % int(speed)
+	_speed_button.text = Strings.SPEED % int(speed)
 	_apply_time_scale()
 
 
@@ -482,7 +500,7 @@ func _set_paused(on: bool) -> void:
 	_cancel_buy()
 	if on:
 		Engine.time_scale = 1.0
-		_show_overlay("Paused", [], [["Resume", _set_paused.bind(false)], ["Retry", _retry], ["Levels", Router.goto.bind(LEVELS_SCENE)]])
+		_show_overlay(Strings.PAUSED, [], [[Strings.RESUME, _set_paused.bind(false)], [Strings.RETRY, _retry], [Strings.LEVELS, Router.goto.bind(LEVELS_SCENE)]])
 	else:
 		_close_overlay()
 		_apply_time_scale()
@@ -501,15 +519,15 @@ func _on_finished(won: bool) -> void:
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
 	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
 	Save.write()
-	var lines: PackedStringArray = [UI.stars_text(stars), "Base %d/%d   Stray hits %d" % [game.base_hp, config.base_hp, game.sim.strays]]
+	var lines: PackedStringArray = [UI.stars_text(stars), Strings.FF_RESULT_LINE % [game.base_hp, config.base_hp, game.sim.strays]]
 	if coins > 0:
-		lines.append("+%d coins" % coins)
-	var buttons: Array = [["Retry", _retry]]
+		lines.append(Strings.COINS_GAINED % coins)
+	var buttons: Array = [[Strings.RETRY, _retry]]
 	var next: int = LevelSession.index + 1
 	if won and next < levels.levels.size() and levels.is_unlocked(next, map_stars):
-		buttons.append(["Next map", _start.bind(next)])
-	buttons.append(["Levels", Router.goto.bind(LEVELS_SCENE)])
-	_show_overlay("Base held" if won else "Base destroyed", lines, buttons)
+		buttons.push_front([Strings.NEXT_MAP, _start.bind(next)])
+	buttons.append([Strings.LEVELS, Router.goto.bind(LEVELS_SCENE)])
+	_show_overlay(Strings.FF_WON if won else Strings.FF_LOST, lines, buttons)
 
 
 func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:

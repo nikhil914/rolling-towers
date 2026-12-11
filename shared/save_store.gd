@@ -30,6 +30,9 @@ static func default_settings() -> Dictionary:
 		"sfx_volume": 0.8,
 		"haptics": true,
 		"slow_motion": true,
+		"reduce_motion": false,
+		"theme_mode": "system",
+		"text_scale": 1.0,
 	}
 
 

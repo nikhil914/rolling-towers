@@ -6,10 +6,9 @@ extends Control
 
 func _ready() -> void:
 	var column: VBoxContainer = UI.screen(self)
-	column.add_child(UI.button("Back", Router.goto_menu))
-	var heading: Label = UI.label(title, UI.TITLE_SIZE, UI.ACCENT)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	heading.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	heading.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	column.add_child(heading)
-	column.add_child(UI.label("Coming soon", UI.FONT_SIZE, UI.MUTED))
+	UI.header(column, title, Router.goto_menu)
+	var soon: Label = UI.label(Strings.COMING_SOON, &"Muted")
+	soon.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	soon.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	soon.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(soon)
