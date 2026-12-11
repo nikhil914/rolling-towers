@@ -39,6 +39,9 @@ var _teaching: bool = false
 var _debug_label: Label
 var _ghost: TdTowerView
 var _overlay: Control
+var _report: TdLossReport
+var _highlight_base: bool = false
+var _mat: TdMatView
 var _ghost_tween: Tween
 
 var _accumulator: float = 0.0
@@ -76,6 +79,7 @@ func _start(index: int) -> void:
 	_buy_buttons.clear()
 	_overlay = null
 	_selected = null
+	_highlight_base = false
 	_cancel_buy()
 	_accumulator = 0.0
 	_shake_left = 0.0
@@ -85,6 +89,11 @@ func _start(index: int) -> void:
 	game.sim.bounds = Rect2(Vector2.ZERO, MAP_SIZE).grow(120.0)
 	game.sim.finished.connect(_on_finished)
 	game.base_damaged.connect(_on_base_damaged)
+	_report = TdLossReport.new()
+	game.sim.enemy_leaked.connect(func(e: TdEnemy) -> void: _report.record_leak(e.path_index, e.def.base_damage))
+	game.sim.obstacle_hit.connect(func(o: TdObstacle, _p: TdProjectile) -> void:
+		if o.kind == TdObstacle.Kind.BASE:
+			_report.record_stray(config.stray_base_damage))
 	game.tower_stunned.connect(func(_t: FfTower) -> void: Audio.play_sfx("stun"))
 	_teaching = not Save.store.is_tutorial_done(GAME_ID)
 	Save.store.set_last_played(GAME_ID, index)
@@ -118,6 +127,7 @@ func _fit_world() -> void:
 
 func _build_map() -> void:
 	var mat: TdMatView = TdMatView.new()
+	_mat = mat
 	mat.rect = Rect2(Vector2.ZERO, MAP_SIZE)
 	mat.paths = map_def.paths
 	_world.add_child(mat)
@@ -148,6 +158,9 @@ func _draw_board() -> void:
 	_board.draw_rect(base_rect.grow(-2.0).grow_individual(0, 0, 0, 6.0), b.shadow)
 	_board.draw_rect(base_rect, b.base)
 	_board.draw_rect(base_rect, b.base_edge, false, 6.0)
+	if _highlight_base:
+		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU)
+		_board.draw_rect(base_rect.grow(UI.px(4.0) + UI.motion(UI.px(4.0)) * pulse), UI.color(&"danger"), false, UI.px(2.0))
 	_board.draw_string(font, base.position + Vector2(-base.radius, UI.font_px(&"Hud") * 0.35), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, UI.font_px(&"Hud"), b.base_text)
 	for wall: TdObstacle in game.walls:
 		var r: float = wall.radius
@@ -609,25 +622,33 @@ func _on_finished(won: bool) -> void:
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
 	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
 	Save.write()
-	var lines: PackedStringArray = [UI.stars_text(stars), Strings.FF_RESULT_LINE % [game.base_hp, config.base_hp, game.sim.strays]]
+	var lines: PackedStringArray = [Strings.FF_RESULT_LINE % [game.base_hp, config.base_hp, game.sim.strays]]
 	if coins > 0:
 		lines.append(Strings.COINS_GAINED % coins)
+	if not won:
+		match _report.cause():
+			TdLossReport.Cause.OWN_FIRE:
+				_highlight_base = true
+				lines.insert(0, Strings.FF_LOST_OWN_FIRE % [_report.stray_damage, _report.stray_damage + _report.leak_damage()])
+			TdLossReport.Cause.PATH:
+				_mat.highlight_path = _report.worst_path()
+				lines.insert(0, Strings.LOST_ON_PATH if map_def.paths.size() > 1 else Strings.LOST_ON_ONLY_PATH)
 	var buttons: Array = [[Strings.RETRY, _retry]]
 	var next: int = LevelSession.index + 1
 	if won and next < levels.levels.size() and levels.is_unlocked(next, map_stars):
 		buttons.push_front([Strings.NEXT_MAP, _start.bind(next)])
 	buttons.append([Strings.LEVELS, Router.goto.bind(LEVELS_SCENE)])
-	_show_overlay(Strings.FF_WON if won else Strings.FF_LOST, lines, buttons)
+	_show_overlay(Strings.FF_WON if won else Strings.FF_LOST, lines, buttons, stars if won else -1, &"Success" if won else &"Danger")
 
 
-func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:
+func _show_overlay(title: String, lines: PackedStringArray, buttons: Array, stars: int = -1, tone: StringName = &"") -> void:
 	_close_overlay()
-	_overlay = UI.overlay(_hud, title, lines, buttons)
+	_overlay = UI.overlay(_hud, title, lines, buttons, stars, tone)
 
 
 func _close_overlay() -> void:
 	if _overlay != null:
-		_overlay.queue_free()
+		(_overlay as UiSheet).close()
 		_overlay = null
 
 

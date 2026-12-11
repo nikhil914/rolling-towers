@@ -41,6 +41,8 @@ var _coach: UiCoach
 var _debug_label: Label
 var _ghost: Node2D
 var _overlay: Control
+var _report: TdLossReport
+var _mat: TdMatView
 var _ghost_tween: Tween
 
 var _accumulator: float = 0.0
@@ -91,6 +93,8 @@ func _start(index: int) -> void:
 	game = RtGame.new(tower_set, wave_set, map_def, int(Time.get_unix_time_from_system()))
 	game.sim.finished.connect(_on_finished)
 	game.sim.enemy_leaked.connect(_on_leak)
+	_report = TdLossReport.new()
+	game.sim.enemy_leaked.connect(func(e: TdEnemy) -> void: _report.record_leak(e.path_index, 1))
 	game.sim.wave_started.connect(_on_wave_started)
 	_hint = Hint.DONE if Save.store.is_tutorial_done(GAME_ID) else Hint.BUY
 	Save.store.set_last_played(GAME_ID, index)
@@ -121,6 +125,7 @@ func _fit_world() -> void:
 
 func _build_map() -> void:
 	var mat: TdMatView = TdMatView.new()
+	_mat = mat
 	mat.rect = Rect2(Vector2.ZERO, MAP_SIZE)
 	mat.paths = map_def.paths
 	for curve: Curve2D in game.rails:
@@ -580,25 +585,28 @@ func _on_finished(won: bool) -> void:
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
 	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
 	Save.write()
-	var lines: PackedStringArray = [UI.stars_text(stars), Strings.RT_RESULT_LINE % [game.sim.leaks, game.sim.kills]]
+	var lines: PackedStringArray = [Strings.RT_RESULT_LINE % [game.sim.leaks, game.sim.kills]]
 	if coins > 0:
 		lines.append(Strings.COINS_GAINED % coins)
+	if not won and _report.worst_path() != -1:
+		_mat.highlight_path = _report.worst_path()
+		lines.insert(0, Strings.LOST_ON_PATH if map_def.paths.size() > 1 else Strings.LOST_ON_ONLY_PATH)
 	var buttons: Array = [[Strings.RETRY, _retry]]
 	var next: int = LevelSession.index + 1
 	if won and next < level_list.levels.size() and level_list.is_unlocked(next, map_stars):
 		buttons.push_front([Strings.NEXT_MAP, _start.bind(next)])
 	buttons.append([Strings.LEVELS, Router.goto.bind(LEVELS_SCENE)])
-	_show_overlay(Strings.RT_WON if won else Strings.RT_LOST, lines, buttons)
+	_show_overlay(Strings.RT_WON if won else Strings.RT_LOST, lines, buttons, stars if won else -1, &"Success" if won else &"Danger")
 
 
-func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:
+func _show_overlay(title: String, lines: PackedStringArray, buttons: Array, stars: int = -1, tone: StringName = &"") -> void:
 	_close_overlay()
-	_overlay = UI.overlay(_hud, title, lines, buttons)
+	_overlay = UI.overlay(_hud, title, lines, buttons, stars, tone)
 
 
 func _close_overlay() -> void:
 	if _overlay != null:
-		_overlay.queue_free()
+		(_overlay as UiSheet).close()
 		_overlay = null
 
 

@@ -7,6 +7,16 @@ var rect: Rect2 = Rect2()
 var paths: Array[PackedVector2Array] = []
 var tracks: Array[Curve2D] = []
 var path_width: float = 64.0
+## Path drawn with a pulsing warning outline, for example the one a loss came from.
+var highlight_path: int = -1:
+	set(value):
+		highlight_path = value
+		queue_redraw()
+
+
+func _process(_delta: float) -> void:
+	if highlight_path != -1:
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -23,6 +33,12 @@ func _draw() -> void:
 		draw_polyline(points, b.path_edge, path_width + 10.0, true)
 		for p: Vector2 in points:
 			draw_circle(p, (path_width + 10.0) * 0.5, b.path_edge)
+	if highlight_path >= 0 and highlight_path < paths.size():
+		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU)
+		var glow: float = path_width + UI.px(8.0) + UI.motion(UI.px(6.0)) * pulse
+		draw_polyline(paths[highlight_path], UI.color(&"danger"), glow, true)
+		for p: Vector2 in paths[highlight_path]:
+			draw_circle(p, glow * 0.5, UI.color(&"danger"))
 	for points: PackedVector2Array in paths:
 		draw_polyline(points, b.path, path_width, true)
 		for p: Vector2 in points:
