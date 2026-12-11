@@ -21,8 +21,17 @@ func _on_warning(path_index: int, seconds_left: float) -> void:
 	_warnings.append({"path": path_index, "until": sim.time + seconds_left})
 
 
+var _drew_something: bool = false
+
+
+## Redraws only while something is on the board, plus one frame to clear it.
 func _process(_delta: float) -> void:
-	queue_redraw()
+	if sim == null:
+		return
+	var busy: bool = not sim.enemies.is_empty() or not sim.projectiles.is_empty() or not _warnings.is_empty()
+	if busy or _drew_something:
+		queue_redraw()
+	_drew_something = busy
 
 
 func _draw() -> void:
