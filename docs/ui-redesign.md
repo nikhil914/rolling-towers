@@ -112,3 +112,14 @@ Version 1.5.0. Fixed A19, A20 and A21.
 - Haptics: named patterns in `shared/feel.tres`: a light tick on pick-up, place and upgrade, a double tick on an invalid drop, a thud on a leak, base hit or flood, and a success pattern on a win. The Vibration setting turns them all off.
 - Particles: one pooled `ParticlePool` per layer, at most 40 particles living at most 1.2 s: puffs on placing, sparks on kills, splashes on a flood, confetti on a win. Reduce motion halves counts and distances.
 - Deferred: following the phone's silent switch. Godot cannot read the ringer mode without a plugin, and plugins need your approval. Media volume still applies.
+
+### Phase 6: accessibility, settings and credits
+
+Version 1.6.0. Fixed A22, A23, A24 and A25.
+
+- Screen readers: every control has a name; icon buttons, level nodes, stars, coins and the Continue card were named in earlier phases, and the tower buttons now say how to place a tower. The island board has one invisible, focusable button per cell that reads "Row 2, column 3, Farm, floods soon" (`IslandBoard.describe`, tested). Moving focus onto a cell previews it; activating it twice builds, as with taps.
+- Keyboard and switch access: each screen and each result sheet focuses its first or main button without showing a ring, so touch users see nothing; the ring appears once focus moves. The island board can be played fully from a keyboard.
+- Colour-blind aid (Settings): swaps the damage lines, warnings, invalid ghost, health bars and the flooding ring for colours that stay apart for the common kinds of colour blindness (`board_aid` in the tokens; the damage lines are tested to differ in lightness, not only hue). A blocked tower ghost now always draws a cross, so placement never relies on tint alone. Island buildings and towers already had shapes.
+- Settings: volume sliders apply at once while dragged and write the save on release. New About row with the privacy policy link (opens the browser) and a Credits screen, plus the version.
+- Credits: Godot Engine (MIT, with its licence text and the list of parts it includes), Fredoka and Nunito (OFL, with their copyright lines), and the sounds, music and art made for this game. `Credits` is tested against the font folder and `third_party/LICENSES.md`. The OFL text files are now included in the Android export.
+- Not done: the tower defence games still need a drag to place a tower, so they cannot be played with a screen reader alone. A tap-to-place mode would be a gameplay change and is left for you to decide.
