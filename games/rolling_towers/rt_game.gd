@@ -60,12 +60,23 @@ func buy(def: TdTowerDef, rail: int, offset: float) -> RailTower:
 	return tower
 
 
-func sell(tower: RailTower, refund_ratio: float) -> int:
-	var refund: int = int(floor(tower.spent * refund_ratio))
+func upgrade(tower: RailTower) -> bool:
+	return sim.upgrade(tower)
+
+
+## Fits a faster rail motor. One per tower.
+func buy_motor(tower: RailTower) -> bool:
+	if tower.motor or not sim.spend(config.motor_cost):
+		return false
+	tower.motor = true
+	tower.spent += config.motor_cost
+	tower.rail_speed = config.rail_speed * config.motor_speed_mult
+	return true
+
+
+func sell(tower: RailTower) -> int:
 	towers.erase(tower)
-	sim.remove_tower(tower)
-	sim.gold += refund
-	return refund
+	return sim.sell(tower, config.sell_ratio)
 
 
 ## Finds the tower to drag for a touch: a tower within tower_radius first,

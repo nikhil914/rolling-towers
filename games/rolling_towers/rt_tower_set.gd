@@ -14,6 +14,10 @@ extends Resource
 ## How far above the finger a dragged tower sits.
 @export var lift_dp: float = 40.0
 @export var slow_motion_scale: float = 0.5
+@export var motor_cost: int = 60
+@export var motor_speed_mult: float = 1.6
+## Share of the gold put into a tower that selling returns.
+@export var sell_ratio: float = 0.7
 
 
 func find(tower_id: String) -> TdTowerDef:

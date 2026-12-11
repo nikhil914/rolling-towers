@@ -1,16 +1,26 @@
 extends Node2D
-## Rolling Towers play scene. Builds the map from data and forwards touch input to RtGame.
+## Rolling Towers play scene. Builds the level from data and forwards touch input to RtGame.
 
 const GAME_ID: String = "rolling_towers"
+const LEVELS_SCENE: String = "res://games/rolling_towers/main.tscn"
 const MAP_SIZE: Vector2 = Vector2(1920, 900)
+const BAR_HEIGHT: float = 180.0
+const TAP_SLOP: float = 24.0
+const SHAKE_SECONDS: float = 0.25
+const SHAKE_PIXELS: float = 10.0
 const TowerView: GDScript = preload("res://games/rolling_towers/tower_view.gd")
 
+enum Hint { BUY, DRAG, UPGRADE, DONE }
+
 @export var tower_set: RtTowerSet = preload("res://games/rolling_towers/data/towers.tres")
-@export var wave_set: TdWaveSet = preload("res://games/rolling_towers/data/waves_01.tres")
-@export var map_def: TdMapDef = preload("res://games/rolling_towers/data/map_01.tres")
 
 var game: RtGame
+var level_list: RtLevelList
+var level: RtLevel
+var wave_set: TdWaveSet
+var map_def: TdMapDef
 var speed: float = 1.0
+var paused: bool = false
 
 var _world: Node2D
 var _rail_nodes: Array[Path2D] = []
@@ -23,29 +33,47 @@ var _wave_label: Label
 var _leak_label: Label
 var _gold_label: Label
 var _next_button: Button
+var _speed_button: Button
 var _buy_buttons: Array[Button] = []
+var _select_box: HBoxContainer
+var _upgrade_button: Button
+var _motor_button: Button
+var _sell_button: Button
+var _bar_hint: Label
+var _hint_label: Label
 var _debug_label: Label
 var _ghost: Node2D
-var _result_panel: Control
+var _overlay: Control
 
 var _accumulator: float = 0.0
 var _drag_index: int = -1
 var _drag_tower: RailTower
+var _press_point: Vector2 = Vector2.ZERO
+var _press_moved: bool = false
+var _selected: RailTower
 var _buy_def: TdTowerDef
 var _buy_point: Vector2 = Vector2.INF
-var _touches: Dictionary = {}
+var _hint: Hint = Hint.DONE
+var _shake_left: float = 0.0
+var _fx_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _world_origin: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	level_list = RtLevelList.load_default()
 	_world = Node2D.new()
 	add_child(_world)
 	_hud = CanvasLayer.new()
 	add_child(_hud)
 	get_viewport().size_changed.connect(_fit_world)
-	_start()
+	_start(RtSession.level_index)
 
 
-func _start() -> void:
+func _start(index: int) -> void:
+	RtSession.level_index = index
+	level = level_list.levels[index]
+	wave_set = level.waves
+	map_def = level.map
 	for child: Node in _world.get_children():
 		child.queue_free()
 	for child: Node in _hud.get_children():
@@ -53,15 +81,20 @@ func _start() -> void:
 	_rail_nodes.clear()
 	_tower_nodes.clear()
 	_buy_buttons.clear()
-	_touches.clear()
+	_overlay = null
 	_drag_index = -1
 	_drag_tower = null
+	_selected = null
 	_buy_def = null
 	_accumulator = 0.0
+	_shake_left = 0.0
+	paused = false
 	speed = 1.0
 	game = RtGame.new(tower_set, wave_set, map_def, int(Time.get_unix_time_from_system()))
 	game.sim.finished.connect(_on_finished)
-	game.sim.enemy_leaked.connect(func(_e: TdEnemy) -> void: Audio.play_sfx("leak"))
+	game.sim.enemy_leaked.connect(_on_leak)
+	game.sim.wave_started.connect(_on_wave_started)
+	_hint = Hint.DONE if bool(Save.store.get_game_value(GAME_ID, "hints_done", false)) else Hint.BUY
 	_build_map()
 	_build_hud()
 	_fit_world()
@@ -72,14 +105,19 @@ func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 
 
+func handle_back() -> bool:
+	if _overlay != null:
+		Router.goto(LEVELS_SCENE)
+	else:
+		_set_paused(true)
+	return true
+
+
 func _fit_world() -> void:
 	var view: Vector2 = get_viewport_rect().size
-	var play_height: float = view.y - _bar_height()
-	_world.position = Vector2((view.x - MAP_SIZE.x) * 0.5, maxf((play_height - MAP_SIZE.y) * 0.5, 0.0))
-
-
-func _bar_height() -> float:
-	return 180.0
+	var play_height: float = view.y - BAR_HEIGHT
+	_world_origin = Vector2((view.x - MAP_SIZE.x) * 0.5, maxf((play_height - MAP_SIZE.y) * 0.5, 0.0))
+	_world.position = _world_origin
 
 
 func _build_map() -> void:
@@ -88,15 +126,12 @@ func _build_map() -> void:
 	ground.polygon = PackedVector2Array([Vector2(-400, -200), Vector2(2320, -200), Vector2(2320, 1100), Vector2(-400, 1100)])
 	_world.add_child(ground)
 	for points: PackedVector2Array in map_def.paths:
-		var path: Path2D = Path2D.new()
-		path.curve = TdMapDef.make_curve(points)
-		_world.add_child(path)
 		var line: Line2D = Line2D.new()
 		line.points = points
 		line.width = 64.0
 		line.default_color = Color("c2a477")
 		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		path.add_child(line)
+		_world.add_child(line)
 	for i: int in map_def.rails.size():
 		var rail: Path2D = Path2D.new()
 		rail.curve = game.rails[i]
@@ -115,8 +150,13 @@ func _build_map() -> void:
 	_entities.bind(game.sim)
 	_ghost = TowerView.new()
 	_ghost.visible = false
-	_ghost.modulate = Color(1, 1, 1, 0.6)
 	_world.add_child(_ghost)
+
+
+func _outlined(l: Label) -> Label:
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	return l
 
 
 func _build_hud() -> void:
@@ -127,15 +167,17 @@ func _build_hud() -> void:
 	top.offset_left = 24
 	top.offset_right = -24
 	top.offset_top = 16
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hud.add_child(top)
 	_top_bar = top
-	top.add_child(UI.button("Back", Router.goto_menu))
-	_wave_label = UI.label("")
-	_leak_label = UI.label("")
-	_gold_label = UI.label("", UI.FONT_SIZE, UI.ACCENT)
+	top.add_child(UI.button("Pause", _set_paused.bind(true)))
+	_speed_button = UI.button("1x", _toggle_speed)
+	_speed_button.custom_minimum_size.x = UI.MIN_TOUCH * 1.5
+	top.add_child(_speed_button)
+	_wave_label = _outlined(UI.label(""))
+	_leak_label = _outlined(UI.label(""))
+	_gold_label = _outlined(UI.label("", UI.FONT_SIZE, UI.ACCENT))
 	for l: Label in [_wave_label, _leak_label, _gold_label]:
-		l.add_theme_constant_override("outline_size", 8)
-		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
 		top.add_child(l)
 	var spacer: Control = Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -147,44 +189,77 @@ func _build_hud() -> void:
 	var bar: PanelContainer = PanelContainer.new()
 	bar.theme = theme
 	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	bar.offset_top = -_bar_height()
+	bar.offset_top = -BAR_HEIGHT
 	_hud.add_child(bar)
 	_bottom_bar = bar
 	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	bar.add_child(row)
 	for def: TdTowerDef in tower_set.towers:
 		var b: Button = UI.button("%s  %d" % [def.display_name, def.cost], func() -> void: pass)
-		b.custom_minimum_size = Vector2(360, 120)
+		b.custom_minimum_size = Vector2(300, 120)
 		b.add_theme_color_override("font_color", def.color.lightened(0.3))
+		b.add_theme_color_override("font_disabled_color", def.color.darkened(0.4))
 		b.button_down.connect(_begin_buy.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
-	var hint: Label = UI.label("Drag a tower onto a rail. Drag towers along rails.", 28, UI.MUTED)
-	row.add_child(hint)
+	row.add_child(VSeparator.new())
+	_bar_hint = UI.label("Tap a tower to upgrade or sell it.", 28, UI.MUTED)
+	_bar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(_bar_hint)
+	_select_box = HBoxContainer.new()
+	_select_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_select_box.alignment = BoxContainer.ALIGNMENT_END
+	row.add_child(_select_box)
+	_upgrade_button = UI.button("Upgrade", _upgrade_selected)
+	_motor_button = UI.button("Motor", _motor_selected)
+	_sell_button = UI.button("Sell", _sell_selected)
+	for b: Button in [_upgrade_button, _motor_button, _sell_button]:
+		b.custom_minimum_size = Vector2(250, 120)
+		_select_box.add_child(b)
+
+	_hint_label = _outlined(UI.label("", 44, Color("fff59d")))
+	_hint_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	_hint_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_hint_label.offset_top = 130
+	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(_hint_label)
 
 	if OS.is_debug_build():
-		_debug_label = UI.label("", 24, Color.WHITE)
-		_debug_label.position = Vector2(24, 140)
-		_debug_label.add_theme_constant_override("outline_size", 6)
-		_debug_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_debug_label = _outlined(UI.label("", 24, Color.WHITE))
+		_debug_label.position = Vector2(24, 120)
 		_hud.add_child(_debug_label)
 
 
 func _process(delta: float) -> void:
-	_accumulator += delta
-	var steps: int = 0
-	while _accumulator >= TdSim.STEP and steps < 8:
-		game.step(TdSim.STEP)
-		_accumulator -= TdSim.STEP
-		steps += 1
-	if steps == 8:
-		_accumulator = 0.0
+	if not paused:
+		_accumulator += delta
+		var steps: int = 0
+		while _accumulator >= TdSim.STEP and steps < 8:
+			game.step(TdSim.STEP)
+			_accumulator -= TdSim.STEP
+			steps += 1
+		if steps == 8:
+			_accumulator = 0.0
+	_update_shake(delta)
 	_sync_towers()
 	_update_hud()
 
 
+func _update_shake(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left -= delta / maxf(Engine.time_scale, 0.01)
+	var strength: float = SHAKE_PIXELS * maxf(_shake_left / SHAKE_SECONDS, 0.0)
+	_world.position = _world_origin + Vector2(_fx_rng.randf_range(-1, 1), _fx_rng.randf_range(-1, 1)) * strength
+
+
 func _sync_towers() -> void:
+	for tower: TdTower in _tower_nodes.keys():
+		if not game.towers.has(tower):
+			(_tower_nodes[tower] as Node).queue_free()
+			_tower_nodes.erase(tower)
 	for tower: RailTower in game.towers:
 		var follow: PathFollow2D = _tower_nodes.get(tower)
 		if follow == null:
@@ -197,6 +272,7 @@ func _sync_towers() -> void:
 			_rail_nodes[tower.rail].add_child(follow)
 			_tower_nodes[tower] = follow
 		follow.progress = tower.offset
+		follow.get_child(0).set("show_range", tower == _selected)
 
 
 func _update_hud() -> void:
@@ -210,8 +286,48 @@ func _update_hud() -> void:
 	_next_button.text = "Start wave (%d)" % ceili(countdown)
 	for i: int in _buy_buttons.size():
 		_buy_buttons[i].disabled = tower_set.towers[i].cost > sim.gold
+	_select_box.visible = _selected != null
+	_bar_hint.visible = _selected == null
+	if _selected != null:
+		var cost: int = _selected.next_upgrade_cost()
+		_upgrade_button.text = "Upgrade %d" % cost if cost >= 0 else "Max level"
+		_upgrade_button.disabled = cost < 0 or cost > sim.gold
+		_motor_button.text = "Motor %d" % tower_set.motor_cost if not _selected.motor else "Motor fitted"
+		_motor_button.disabled = _selected.motor or tower_set.motor_cost > sim.gold
+		_sell_button.text = "Sell +%d" % _selected.sell_value(tower_set.sell_ratio)
+	_hint_label.visible = _hint != Hint.DONE and _overlay == null
+	match _hint:
+		Hint.BUY:
+			_hint_label.text = "Drag a tower from the bar onto a grey rail"
+		Hint.DRAG:
+			_hint_label.text = "Drag your tower along its rail to follow the enemies"
+		Hint.UPGRADE:
+			_hint_label.text = "Tap a tower, then Upgrade to make it stronger"
 	if _debug_label != null:
 		_debug_label.text = "FPS %d  enemies %d  shots %d  time x%.2f" % [Engine.get_frames_per_second(), sim.enemies.size(), sim.projectiles.size(), Engine.time_scale]
+
+
+func _advance_hint(done: Hint) -> void:
+	if _hint == done:
+		_hint = (done + 1) as Hint
+		if _hint == Hint.DONE:
+			_finish_hints()
+
+
+func _finish_hints() -> void:
+	_hint = Hint.DONE
+	Save.store.set_game_value(GAME_ID, "hints_done", true)
+	Save.write()
+
+
+func _on_wave_started(index: int) -> void:
+	if index >= 1 and _hint != Hint.DONE:
+		_finish_hints()
+
+
+func _on_leak(_enemy: TdEnemy) -> void:
+	Audio.play_sfx("leak")
+	_shake_left = SHAKE_SECONDS
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -231,7 +347,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if game.sim.is_over():
+	if game.sim.is_over() or paused:
 		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
@@ -248,16 +364,16 @@ func _on_press(index: int, screen_pos: Vector2) -> void:
 	if _buy_def != null:
 		_drag_index = index
 		return
-	if _over_hud(screen_pos):
+	if _over_hud(screen_pos) or _drag_index != -1:
 		return
-	_touches[index] = true
 	var point: Vector2 = _to_world(screen_pos)
-	if _drag_tower == null:
-		var tower: RailTower = game.grab(point, UI.dp(self, tower_set.grab_dp), UI.dp(self, tower_set.rail_grab_dp))
-		if tower != null:
-			_drag_tower = tower
-			_drag_index = index
-			game.drag_to(tower, _lifted(point))
+	_drag_index = index
+	_press_point = screen_pos
+	_press_moved = false
+	var tower: RailTower = game.grab(point, UI.dp(self, tower_set.grab_dp), UI.dp(self, tower_set.rail_grab_dp))
+	if tower != null:
+		_drag_tower = tower
+		_selected = tower
 	_apply_time_scale()
 
 
@@ -266,22 +382,28 @@ func _on_drag(index: int, screen_pos: Vector2) -> void:
 		_drag_index = index
 	if index != _drag_index:
 		return
+	if screen_pos.distance_to(_press_point) > TAP_SLOP:
+		_press_moved = true
 	var point: Vector2 = _lifted(_to_world(screen_pos))
 	if _buy_def != null:
 		_update_ghost(point)
-	elif _drag_tower != null:
+	elif _drag_tower != null and _press_moved:
 		game.drag_to(_drag_tower, point)
 
 
 func _on_release(index: int) -> void:
-	_touches.erase(index)
-	if index == _drag_index or (_buy_def != null and _drag_index == -1):
-		if _buy_def != null:
-			_finish_buy()
-		elif _drag_tower != null:
-			game.release(_drag_tower)
-			_drag_tower = null
-		_drag_index = -1
+	if index != _drag_index and not (_buy_def != null and _drag_index == -1):
+		return
+	if _buy_def != null:
+		_finish_buy()
+	elif _drag_tower != null:
+		if _press_moved:
+			_advance_hint(Hint.DRAG)
+		game.release(_drag_tower)
+		_drag_tower = null
+	elif not _press_moved:
+		_selected = null
+	_drag_index = -1
 	_apply_time_scale()
 
 
@@ -290,6 +412,7 @@ func _begin_buy(def: TdTowerDef) -> void:
 		return
 	_buy_def = def
 	_buy_point = Vector2.INF
+	_selected = null
 	_ghost.set("tower", RailTower.new(def, 0, 0.0, 0.0, 1.0))
 	_ghost.set("show_range", true)
 	_apply_time_scale()
@@ -297,15 +420,14 @@ func _begin_buy(def: TdTowerDef) -> void:
 
 func _update_ghost(point: Vector2) -> void:
 	var hit: Array = game.nearest_rail(point, UI.dp(self, tower_set.rail_grab_dp) * 3.0)
+	_ghost.visible = true
 	if hit.is_empty():
-		_ghost.visible = true
 		_ghost.position = point
 		_ghost.modulate = Color(1, 0.4, 0.4, 0.5)
 		_buy_point = Vector2.INF
 		return
 	var rail: int = hit[0]
 	var off: float = hit[1]
-	_ghost.visible = true
 	_ghost.position = game.rails[rail].sample_baked(off)
 	var ok: bool = game.can_place(_buy_def, rail, off)
 	_ghost.modulate = Color(1, 1, 1, 0.7) if ok else Color(1, 0.4, 0.4, 0.5)
@@ -318,9 +440,37 @@ func _finish_buy() -> void:
 		if tower != null:
 			Audio.play_sfx("place")
 			Audio.vibrate(20)
+			_selected = tower
+			_advance_hint(Hint.BUY)
 	_buy_def = null
 	_ghost.visible = false
 	_buy_point = Vector2.INF
+
+
+func _upgrade_selected() -> void:
+	if _selected != null and game.upgrade(_selected):
+		Audio.play_sfx("upgrade")
+		Audio.vibrate(15)
+		_advance_hint(Hint.UPGRADE)
+
+
+func _motor_selected() -> void:
+	if _selected != null and game.buy_motor(_selected):
+		Audio.play_sfx("upgrade")
+		Audio.vibrate(15)
+
+
+func _sell_selected() -> void:
+	if _selected != null:
+		game.sell(_selected)
+		Audio.play_sfx("sell")
+		_selected = null
+
+
+func _toggle_speed() -> void:
+	speed = 2.0 if speed < 2.0 else 1.0
+	_speed_button.text = "%dx" % int(speed)
+	_apply_time_scale()
 
 
 func _apply_time_scale() -> void:
@@ -329,7 +479,7 @@ func _apply_time_scale() -> void:
 
 
 func _over_hud(screen_pos: Vector2) -> bool:
-	if _result_panel != null or _bottom_bar.get_global_rect().has_point(screen_pos):
+	if _overlay != null or _bottom_bar.get_global_rect().has_point(screen_pos):
 		return true
 	for child: Node in _top_bar.find_children("*", "Button", true, false):
 		var b: Button = child as Button
@@ -346,39 +496,81 @@ func _lifted(point: Vector2) -> Vector2:
 	return point - Vector2(0, UI.dp(self, tower_set.lift_dp))
 
 
+func _set_paused(on: bool) -> void:
+	if game.sim.is_over():
+		return
+	paused = on
+	if _drag_tower != null:
+		game.release(_drag_tower)
+		_drag_tower = null
+	_drag_index = -1
+	_buy_def = null
+	_ghost.visible = false
+	if on:
+		Engine.time_scale = 1.0
+		_show_overlay("Paused", [], [["Resume", _set_paused.bind(false)], ["Retry", _retry], ["Levels", Router.goto.bind(LEVELS_SCENE)]])
+	else:
+		_close_overlay()
+		_apply_time_scale()
+
+
 func _on_finished(won: bool) -> void:
 	Engine.time_scale = 1.0
 	var stars: int = TdStars.from_leaks(game.sim.leaks, wave_set.star_leak_limits) if won else 0
+	var coins: int = stars * wave_set.coins_per_star
+	var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
 	if won:
-		Economy.add(stars * wave_set.coins_per_star)
-		var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
+		Economy.add(coins)
 		map_stars[map_def.id] = maxi(int(map_stars.get(map_def.id, 0)), stars)
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
-	Save.store.record_result(GAME_ID, game.sim.kills, stars)
+	Save.store.record_result(GAME_ID, game.sim.kills, RtLevelList.total_stars(map_stars))
 	Save.write()
-	_show_result(won, stars)
+	var lines: PackedStringArray = [UI.stars_text(stars), "Leaks %d   Kills %d" % [game.sim.leaks, game.sim.kills]]
+	if coins > 0:
+		lines.append("+%d coins" % coins)
+	var buttons: Array = [["Retry", _retry]]
+	var next: int = RtSession.level_index + 1
+	if won and next < level_list.levels.size() and level_list.is_unlocked(next, map_stars):
+		buttons.append(["Next map", _start.bind(next)])
+	buttons.append(["Levels", Router.goto.bind(LEVELS_SCENE)])
+	_show_overlay("Map cleared" if won else "Too many leaks", lines, buttons)
 
 
-func _show_result(won: bool, stars: int) -> void:
+func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:
+	_close_overlay()
+	var shade: ColorRect = ColorRect.new()
+	shade.color = Color(0, 0, 0, 0.5)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.theme = UI.make_theme()
+	_hud.add_child(shade)
+	_overlay = shade
+	var center: CenterContainer = CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
 	var panel: PanelContainer = PanelContainer.new()
-	panel.theme = UI.make_theme()
-	panel.set_anchors_and_offsets_preset(Control.PRESET_CENTER)
-	panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	_hud.add_child(panel)
-	_result_panel = panel
+	center.add_child(panel)
 	var box: VBoxContainer = VBoxContainer.new()
 	box.alignment = BoxContainer.ALIGNMENT_CENTER
 	panel.add_child(box)
-	box.add_child(UI.label("Map cleared" if won else "Too many leaks", UI.TITLE_SIZE, UI.ACCENT))
-	box.add_child(UI.label(UI.stars_text(stars)))
-	box.add_child(UI.label("Leaks %d  Kills %d" % [game.sim.leaks, game.sim.kills], UI.FONT_SIZE, UI.MUTED))
+	var heading: Label = UI.label(title, UI.TITLE_SIZE, UI.ACCENT)
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	box.add_child(heading)
+	for line: String in lines:
+		var l: Label = UI.label(line)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		box.add_child(l)
 	var row: HBoxContainer = HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	box.add_child(row)
-	row.add_child(UI.button("Retry", _retry))
-	row.add_child(UI.button("Menu", Router.goto_menu))
+	for entry: Array in buttons:
+		row.add_child(UI.button(entry[0], entry[1]))
+
+
+func _close_overlay() -> void:
+	if _overlay != null:
+		_overlay.queue_free()
+		_overlay = null
 
 
 func _retry() -> void:
-	_result_panel = null
-	_start()
+	_start(RtSession.level_index)

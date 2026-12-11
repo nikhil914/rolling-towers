@@ -52,7 +52,7 @@ func _make_card(game: GameInfo) -> Control:
 	box.add_child(tagline)
 	var unlocked: bool = Save.store.is_unlocked(game.id)
 	if unlocked:
-		box.add_child(UI.label(UI.stars_text(Save.store.get_best_stars(game.id)), 32, UI.ACCENT))
+		box.add_child(UI.label("Best stars %d" % Save.store.get_best_stars(game.id), 32, UI.ACCENT))
 		box.add_child(UI.button("Play", func() -> void: Router.goto(game.scene_path)))
 	else:
 		box.add_child(UI.label("Locked", 32, UI.MUTED))

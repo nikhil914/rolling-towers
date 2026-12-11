@@ -4,6 +4,7 @@ const SCENES: PackedStringArray = [
 	"res://shell/main_menu.tscn",
 	"res://shell/settings.tscn",
 	"res://games/island/main.tscn",
+	"res://games/rolling_towers/main.tscn",
 ]
 
 

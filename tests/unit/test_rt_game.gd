@@ -65,7 +65,60 @@ func test_sell_refunds_share_of_spent() -> void:
 	var game: RtGame = _game()
 	var gold_before: int = game.sim.gold
 	var tower: RailTower = game.buy(towers.find("mortar"), 0, 0.0)
-	var refund: int = game.sell(tower, 0.7)
-	assert_eq(refund, int(floor(tower.def.cost * 0.7)))
+	var refund: int = game.sell(tower)
+	assert_eq(refund, int(floor(tower.def.cost * towers.sell_ratio)))
 	assert_eq(game.sim.gold, gold_before - tower.def.cost + refund)
 	assert_eq(game.sim.towers.size(), 0)
+	assert_eq(game.towers.size(), 0)
+
+
+func test_sell_counts_upgrades_and_motor() -> void:
+	var game: RtGame = _game()
+	var def: TdTowerDef = towers.find("bolt")
+	var tower: RailTower = game.buy(def, 0, 0.0)
+	game.upgrade(tower)
+	game.buy_motor(tower)
+	var spent: int = def.cost + def.tiers[0].cost + towers.motor_cost
+	assert_eq(tower.spent, spent)
+	assert_eq(game.sell(tower), int(floor(spent * towers.sell_ratio)))
+
+
+func test_upgrade_tiers_change_stats_and_cost_gold() -> void:
+	var game: RtGame = _game()
+	var def: TdTowerDef = towers.find("bolt")
+	var tower: RailTower = game.buy(def, 0, 0.0)
+	var gold: int = game.sim.gold
+	assert_eq(tower.next_upgrade_cost(), def.tiers[0].cost)
+	assert_true(game.upgrade(tower))
+	assert_eq(game.sim.gold, gold - def.tiers[0].cost)
+	assert_eq(tower.damage(), def.tiers[0].damage)
+	assert_eq(tower.attack_range(), def.tiers[0].attack_range)
+	assert_true(game.upgrade(tower))
+	assert_eq(tower.base_fire_rate(), def.tiers[1].fire_rate)
+	assert_false(tower.can_upgrade())
+	assert_eq(tower.next_upgrade_cost(), -1)
+	assert_false(game.upgrade(tower))
+
+
+func test_upgrade_fails_without_gold() -> void:
+	var game: RtGame = _game()
+	var tower: RailTower = game.buy(towers.find("frost"), 0, 0.0)
+	game.sim.gold = 0
+	assert_false(game.upgrade(tower))
+	assert_eq(tower.level, 0)
+
+
+func test_motor_raises_rail_speed_once() -> void:
+	var game: RtGame = _game()
+	var tower: RailTower = game.buy(towers.find("bolt"), 0, 0.0)
+	assert_true(game.buy_motor(tower))
+	assert_almost_eq(tower.rail_speed, towers.rail_speed * towers.motor_speed_mult, 0.001)
+	assert_false(game.buy_motor(tower))
+	game.drag_to(tower, Vector2(600, 100))
+	game.step(0.25)
+	assert_almost_eq(tower.offset, tower.rail_speed * 0.25, 0.5)
+
+
+func test_every_tower_has_two_tiers() -> void:
+	for def: TdTowerDef in towers.towers:
+		assert_eq(def.tiers.size(), 2, def.id)

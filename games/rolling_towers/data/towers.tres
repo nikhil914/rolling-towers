@@ -1,10 +1,25 @@
 [gd_resource type="Resource" script_class="RtTowerSet" format=3]
 
-[ext_resource type="Script" path="res://games/rolling_towers/rt_tower_set.gd" id="1_p7go6"]
-[ext_resource type="Script" path="res://shared/td/td_tower_def.gd" id="2_73brk"]
+[ext_resource type="Script" path="res://games/rolling_towers/rt_tower_set.gd" id="1_73brk"]
+[ext_resource type="Script" path="res://shared/td/td_tower_def.gd" id="2_yin7f"]
+[ext_resource type="Script" path="res://shared/td/td_tower_tier.gd" id="3_1u64x"]
 
-[sub_resource type="Resource" id="Resource_yin7f"]
-script = ExtResource("2_73brk")
+[sub_resource type="Resource" id="Resource_4vm4k"]
+script = ExtResource("3_1u64x")
+cost = 70
+damage = 11.0
+fire_rate = 3.4
+attack_range = 265.0
+
+[sub_resource type="Resource" id="Resource_6kwwq"]
+script = ExtResource("3_1u64x")
+cost = 120
+damage = 17.0
+fire_rate = 4.0
+attack_range = 285.0
+
+[sub_resource type="Resource" id="Resource_aebi8"]
+script = ExtResource("2_yin7f")
 id = "bolt"
 display_name = "Bolt"
 color = Color(0.30980393, 0.7647059, 0.96862745, 1)
@@ -13,9 +28,26 @@ damage = 7.0
 fire_rate = 3.0
 attack_range = 250.0
 projectile_speed = 900.0
+tiers = Array[ExtResource("3_1u64x")]([SubResource("Resource_4vm4k"), SubResource("Resource_6kwwq")])
 
-[sub_resource type="Resource" id="Resource_1u64x"]
-script = ExtResource("2_73brk")
+[sub_resource type="Resource" id="Resource_pgdf8"]
+script = ExtResource("3_1u64x")
+cost = 100
+damage = 38.0
+fire_rate = 0.65
+attack_range = 330.0
+splash_radius = 100.0
+
+[sub_resource type="Resource" id="Resource_vdoug"]
+script = ExtResource("3_1u64x")
+cost = 160
+damage = 60.0
+fire_rate = 0.7
+attack_range = 350.0
+splash_radius = 115.0
+
+[sub_resource type="Resource" id="Resource_s5kf6"]
+script = ExtResource("2_yin7f")
 id = "mortar"
 display_name = "Mortar"
 color = Color(1, 0.5411765, 0.39607844, 1)
@@ -26,9 +58,28 @@ attack_range = 320.0
 shot = 1
 projectile_speed = 450.0
 splash_radius = 90.0
+tiers = Array[ExtResource("3_1u64x")]([SubResource("Resource_pgdf8"), SubResource("Resource_vdoug")])
 
-[sub_resource type="Resource" id="Resource_4vm4k"]
-script = ExtResource("2_73brk")
+[sub_resource type="Resource" id="Resource_hn6de"]
+script = ExtResource("3_1u64x")
+cost = 70
+damage = 5.0
+fire_rate = 1.4
+attack_range = 225.0
+slow_factor = 0.4
+slow_seconds = 2.0
+
+[sub_resource type="Resource" id="Resource_ii6mp"]
+script = ExtResource("3_1u64x")
+cost = 110
+damage = 8.0
+fire_rate = 1.6
+attack_range = 240.0
+slow_factor = 0.3
+slow_seconds = 2.5
+
+[sub_resource type="Resource" id="Resource_k4bju"]
+script = ExtResource("2_yin7f")
 id = "frost"
 display_name = "Frost"
 color = Color(0.7019608, 0.6156863, 0.85882354, 1)
@@ -39,7 +90,8 @@ attack_range = 210.0
 projectile_speed = 700.0
 slow_factor = 0.5
 slow_seconds = 1.5
+tiers = Array[ExtResource("3_1u64x")]([SubResource("Resource_hn6de"), SubResource("Resource_ii6mp")])
 
 [resource]
-script = ExtResource("1_p7go6")
-towers = Array[ExtResource("2_73brk")]([SubResource("Resource_yin7f"), SubResource("Resource_1u64x"), SubResource("Resource_4vm4k")])
+script = ExtResource("1_73brk")
+towers = Array[ExtResource("2_yin7f")]([SubResource("Resource_aebi8"), SubResource("Resource_s5kf6"), SubResource("Resource_k4bju")])

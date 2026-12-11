@@ -56,6 +56,22 @@ func spend(amount: int) -> bool:
 	return true
 
 
+## Buys the tower's next tier. Returns false at max level or when gold is short.
+func upgrade(tower: TdTower) -> bool:
+	if not tower.can_upgrade() or not spend(tower.next_upgrade_cost()):
+		return false
+	tower.apply_upgrade()
+	return true
+
+
+## Removes the tower and refunds a share of the gold put into it.
+func sell(tower: TdTower, ratio: float) -> int:
+	var refund: int = tower.sell_value(ratio)
+	remove_tower(tower)
+	gold += refund
+	return refund
+
+
 func add_tower(tower: TdTower) -> void:
 	towers.append(tower)
 
@@ -147,7 +163,7 @@ func _fire_towers(dt: float) -> void:
 		tower.cooldown = maxf(tower.cooldown - dt, 0.0)
 		if tower.cooldown > 0.0:
 			continue
-		var target: TdEnemy = TdTargeting.pick(tower.position, tower.def.attack_range, enemies, path_lengths)
+		var target: TdEnemy = TdTargeting.pick(tower.position, tower.attack_range(), enemies, path_lengths)
 		if target == null:
 			continue
 		tower.cooldown = 1.0 / tower.current_fire_rate()
@@ -161,10 +177,10 @@ func _fire(tower: TdTower, target: TdEnemy) -> void:
 	p.target = target
 	p.target_point = target.position
 	p.speed = def.projectile_speed
-	p.damage = def.damage
-	p.splash_radius = def.splash_radius
-	p.slow_factor = def.slow_factor
-	p.slow_seconds = def.slow_seconds
+	p.damage = tower.damage()
+	p.splash_radius = tower.splash_radius()
+	p.slow_factor = tower.slow_factor()
+	p.slow_seconds = tower.slow_seconds()
 	p.homing = def.shot == TdTowerDef.Shot.HOMING
 	p.color = def.color
 	p.owner = tower

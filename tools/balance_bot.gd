@@ -3,6 +3,7 @@ extends SceneTree
 ## Run: godot --headless --path . -s res://tools/balance_bot.gd -- [map number]
 
 const ORDER: PackedStringArray = ["bolt", "frost", "bolt", "mortar", "bolt", "mortar", "frost", "bolt", "mortar"]
+const UPGRADE_FROM_WAVE: int = 3
 
 
 func _init() -> void:
@@ -20,6 +21,10 @@ func _init() -> void:
 				var def: TdTowerDef = towers.find(ORDER[bought])
 				if game.sim.gold >= def.cost and _place(game, def, bought):
 					bought += 1
+			elif drag and game.sim.runner.wave_index >= UPGRADE_FROM_WAVE:
+				for tower: RailTower in game.towers:
+					if game.upgrade(tower):
+						break
 			if drag:
 				_drag(game)
 			game.step(TdSim.STEP)
