@@ -10,7 +10,7 @@ Android strategy-puzzle anthology built in Godot 4. Five small games in one app:
 
 ## Status
 
-Shared shell in place: menu, settings, save data and coins. Games follow the [build plan](docs/plan.md).
+Shared shell in place: menu, settings, save data and coins. Rolling Towers is playable as a grey-box prototype, ready for the fun gate. Other games follow the [build plan](docs/plan.md).
 
 ## Docs
 

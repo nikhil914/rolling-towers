@@ -94,3 +94,13 @@ static func button(text: String, on_pressed: Callable) -> Button:
 
 static func stars_text(stars: int, total: int = 3) -> String:
 	return "Stars %d/%d" % [stars, total]
+
+
+## Converts density-independent pixels to canvas units for the node's viewport.
+## Never returns less than value, so targets stay usable on low-density screens.
+static func dp(node: CanvasItem, value: float) -> float:
+	var density: float = DisplayServer.screen_get_dpi() / 160.0
+	var scale: float = node.get_viewport().get_final_transform().get_scale().x
+	if scale <= 0.0:
+		scale = 1.0
+	return maxf(value * density / scale, value)
