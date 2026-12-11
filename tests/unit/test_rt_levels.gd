@@ -1,11 +1,11 @@
 extends GutTest
 
-var list: RtLevelList = RtLevelList.load_default()
+var list: TdLevelList = load("res://games/rolling_towers/data/levels.tres") as TdLevelList
 
 
 func test_three_levels_with_valid_waves() -> void:
 	assert_eq(list.levels.size(), 3)
-	for level: RtLevel in list.levels:
+	for level: TdLevel in list.levels:
 		assert_eq(level.waves.validate().size(), 0, level.map.id)
 		assert_gt(level.map.rails.size(), 0, level.map.id)
 		for group_wave: TdWaveDef in level.waves.waves:
@@ -30,5 +30,5 @@ func test_later_levels_unlock_by_total_stars() -> void:
 
 
 func test_total_stars_sums_maps() -> void:
-	assert_eq(RtLevelList.total_stars({"a": 3, "b": 2}), 5)
-	assert_eq(RtLevelList.total_stars({}), 0)
+	assert_eq(TdLevelList.total_stars({"a": 3, "b": 2}), 5)
+	assert_eq(TdLevelList.total_stars({}), 0)

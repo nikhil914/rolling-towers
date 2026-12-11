@@ -15,8 +15,8 @@ enum Hint { BUY, DRAG, UPGRADE, DONE }
 @export var tower_set: RtTowerSet = preload("res://games/rolling_towers/data/towers.tres")
 
 var game: RtGame
-var level_list: RtLevelList
-var level: RtLevel
+var level_list: TdLevelList
+var level: TdLevel
 var wave_set: TdWaveSet
 var map_def: TdMapDef
 var speed: float = 1.0
@@ -60,17 +60,17 @@ var _world_origin: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
-	level_list = RtLevelList.load_default()
+	level_list = load("res://games/rolling_towers/data/levels.tres") as TdLevelList
 	_world = Node2D.new()
 	add_child(_world)
 	_hud = CanvasLayer.new()
 	add_child(_hud)
 	get_viewport().size_changed.connect(_fit_world)
-	_start(RtSession.level_index)
+	_start(LevelSession.index)
 
 
 func _start(index: int) -> void:
-	RtSession.level_index = index
+	LevelSession.index = index
 	level = level_list.levels[index]
 	wave_set = level.waves
 	map_def = level.map
@@ -523,13 +523,13 @@ func _on_finished(won: bool) -> void:
 		Economy.add(coins)
 		map_stars[map_def.id] = maxi(int(map_stars.get(map_def.id, 0)), stars)
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
-	Save.store.record_result(GAME_ID, game.sim.kills, RtLevelList.total_stars(map_stars))
+	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
 	Save.write()
 	var lines: PackedStringArray = [UI.stars_text(stars), "Leaks %d   Kills %d" % [game.sim.leaks, game.sim.kills]]
 	if coins > 0:
 		lines.append("+%d coins" % coins)
 	var buttons: Array = [["Retry", _retry]]
-	var next: int = RtSession.level_index + 1
+	var next: int = LevelSession.index + 1
 	if won and next < level_list.levels.size() and level_list.is_unlocked(next, map_stars):
 		buttons.append(["Next map", _start.bind(next)])
 	buttons.append(["Levels", Router.goto.bind(LEVELS_SCENE)])
@@ -538,32 +538,7 @@ func _on_finished(won: bool) -> void:
 
 func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:
 	_close_overlay()
-	var shade: ColorRect = ColorRect.new()
-	shade.color = Color(0, 0, 0, 0.5)
-	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.theme = UI.make_theme()
-	_hud.add_child(shade)
-	_overlay = shade
-	var center: CenterContainer = CenterContainer.new()
-	center.set_anchors_preset(Control.PRESET_FULL_RECT)
-	shade.add_child(center)
-	var panel: PanelContainer = PanelContainer.new()
-	center.add_child(panel)
-	var box: VBoxContainer = VBoxContainer.new()
-	box.alignment = BoxContainer.ALIGNMENT_CENTER
-	panel.add_child(box)
-	var heading: Label = UI.label(title, UI.TITLE_SIZE, UI.ACCENT)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(heading)
-	for line: String in lines:
-		var l: Label = UI.label(line)
-		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		box.add_child(l)
-	var row: HBoxContainer = HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	box.add_child(row)
-	for entry: Array in buttons:
-		row.add_child(UI.button(entry[0], entry[1]))
+	_overlay = UI.overlay(_hud, title, lines, buttons)
 
 
 func _close_overlay() -> void:
@@ -573,4 +548,4 @@ func _close_overlay() -> void:
 
 
 func _retry() -> void:
-	_start(RtSession.level_index)
+	_start(LevelSession.index)
