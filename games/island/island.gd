@@ -23,6 +23,7 @@ var _selected_offer: int = -1
 var _preview_cell: Vector2i = Vector2i(-1, -1)
 var _overlay: Control
 var _coach: UiCoach
+var _fx: FxLayer
 var _hint_button: Button
 var _hints_used: int = 0
 var _teaching: bool = false
@@ -94,6 +95,8 @@ func _ready() -> void:
 	bulb.size = Vector2.ONE * UI.px(22.0)
 	_hint_button.add_child(bulb)
 	actions.add_child(_hint_button)
+	_fx = FxLayer.new()
+	add_child(_fx)
 	_coach = UiCoach.new()
 	add_child(_coach)
 	_teaching = not Save.store.is_tutorial_done(GAME_ID)
@@ -138,10 +141,16 @@ func _place() -> void:
 	if _selected_offer < 0 or not game.place(_selected_offer, _preview_cell):
 		return
 	_board.animate_place(placed_at)
+	_fx.burst(_board.cell_center_global(placed_at), 8, rules.buildings[game.at(placed_at)].color if game.at(placed_at) >= 0 else UI.board().land, 80.0, 4.0, 0.5)
 	if _water_count() > water_before:
-		_board.animate_flood(_new_water(water_before))
-	Audio.play_sfx("place")
-	Audio.vibrate(20)
+		var lost: Array[Vector2i] = _new_water(water_before)
+		_board.animate_flood(lost)
+		Audio.play_sfx("flood")
+		Audio.haptic(&"thud")
+		for i: int in mini(lost.size(), 6):
+			_fx.burst(_board.cell_center_global(lost[int(i * lost.size() / 6.0)]), 4, UI.board().water.lightened(0.4), 60.0, 3.0, 0.6)
+	Audio.play_sfx("build")
+	Audio.haptic(&"tick")
 	_selected_offer = -1
 	_preview_cell = Vector2i(-1, -1)
 	if _teaching:
@@ -179,6 +188,7 @@ func _use_hint() -> void:
 	_preview_cell = move["cell"]
 	_update_preview()
 	_update_hint_button()
+	Audio.play_sfx("hint")
 	_coach.tap(_board.cell_center_global(_preview_cell), Strings.HINT_RESULT % Strings.signed(int(move["points"])))
 
 
@@ -328,6 +338,13 @@ func _finish() -> void:
 		lines.append(Strings.COINS_GAINED % coins)
 	_coach.clear()
 	_board.celebrate()
+	Audio.play_sfx("win")
+	Audio.haptic(&"success")
+	var width: float = get_viewport_rect().size.x
+	var confetti: FxLayer = FxLayer.new(Vector2(0, UI.px(260.0)))
+	add_child(confetti)
+	for i: int in 5:
+		confetti.burst(Vector2(width * (0.1 + 0.2 * i), 0.0), 8, [UI.color(&"accent"), UI.color(&"primary"), UI.color(&"success")][i % 3], 220.0, 5.0, 1.2, Vector2.DOWN, PI * 0.45)
 	_overlay = UI.overlay(self, Strings.ISLAND_DONE, lines, [[Strings.PLAY_AGAIN, func() -> void: Router.goto("res://games/island/play.tscn")], [Strings.MENU, func() -> void: Router.goto(MENU_SCENE)]], stars, &"Success")
 
 

@@ -43,6 +43,8 @@ var _ghost: Node2D
 var _overlay: Control
 var _report: TdLossReport
 var _mat: TdMatView
+var _fx: FxLayer
+var _hud_fx: FxLayer
 var _ghost_tween: Tween
 
 var _accumulator: float = 0.0
@@ -139,6 +141,9 @@ func _build_map() -> void:
 	_entities = TdEntityView.new()
 	_world.add_child(_entities)
 	_entities.bind(game.sim)
+	_fx = FxLayer.new()
+	_world.add_child(_fx)
+	game.sim.enemy_killed.connect(_on_enemy_killed)
 	_ghost = TdTowerView.new()
 	_ghost.visible = false
 	_world.add_child(_ghost)
@@ -352,6 +357,7 @@ func _on_wave_started(index: int) -> void:
 
 func _on_leak(_enemy: TdEnemy) -> void:
 	Audio.play_sfx("leak")
+	Audio.haptic(&"thud")
 	_shake_left = SHAKE_SECONDS
 
 
@@ -398,6 +404,8 @@ func _on_press(index: int, screen_pos: Vector2) -> void:
 	var tower: RailTower = game.grab(point, UI.dp(self, tower_set.grab_dp), UI.dp(self, tower_set.rail_grab_dp))
 	if tower != null:
 		_drag_tower = tower
+		Audio.play_sfx("pickup")
+		Audio.haptic(&"tick")
 		_selected = tower
 	_apply_time_scale()
 
@@ -424,6 +432,7 @@ func _on_release(index: int) -> void:
 	elif _drag_tower != null:
 		if _press_moved:
 			_advance_hint(Hint.DRAG)
+			Audio.play_sfx("land")
 		game.release(_drag_tower)
 		_drag_tower = null
 	elif not _press_moved:
@@ -467,7 +476,8 @@ func _finish_buy() -> void:
 		var tower: RailTower = game.buy(_buy_def, int(_buy_point.x), _buy_point.y)
 		if tower != null:
 			Audio.play_sfx("place")
-			Audio.vibrate(20)
+			Audio.haptic(&"tick")
+			_puff(game.rails[tower.rail].sample_baked(tower.offset))
 			_selected = tower
 			_advance_hint(Hint.BUY)
 		_ghost.visible = false
@@ -489,7 +499,7 @@ func _view_of(tower: TdTower) -> TdTowerView:
 func _reject_ghost() -> void:
 	_ghost.bonk()
 	Audio.play_sfx("invalid")
-	Audio.vibrate(10)
+	Audio.haptic(&"double")
 	if _ghost_tween != null:
 		_ghost_tween.kill()
 	_ghost_tween = create_tween()
@@ -497,7 +507,30 @@ func _reject_ghost() -> void:
 	_ghost_tween.tween_callback(func() -> void: _ghost.visible = false)
 
 
+func _on_enemy_killed(enemy: TdEnemy) -> void:
+	Audio.play_sfx("kill")
+	_fx.burst(enemy.position, 6, enemy.def.color, 90.0, 3.0, 0.45)
+
+
+func _puff(at: Vector2) -> void:
+	_fx.burst(at, 8, UI.board().path, 70.0, 4.0, 0.5)
+
+
+## Confetti from the top of the screen in the game's accent colours.
+func _confetti() -> void:
+	if _hud_fx == null or not is_instance_valid(_hud_fx):
+		_hud_fx = FxLayer.new(Vector2(0, UI.px(260.0)))
+		_hud.add_child(_hud_fx)
+	var width: float = get_viewport_rect().size.x
+	var colours: Array[Color] = [UI.color(&"accent"), UI.color(&"primary"), UI.color(&"success")]
+	for i: int in 5:
+		_hud_fx.burst(Vector2(width * (0.1 + 0.2 * i), 0.0), 8, colours[i % colours.size()], 220.0, 5.0, 1.2, Vector2.DOWN, PI * 0.45)
+
+
 func _celebrate() -> void:
+	Audio.play_sfx("win")
+	Audio.haptic(&"success")
+	_confetti()
 	for tower: TdTower in game.towers:
 		var view: TdTowerView = _view_of(tower)
 		if view != null:
@@ -507,7 +540,7 @@ func _celebrate() -> void:
 func _upgrade_selected() -> void:
 	if _selected != null and game.upgrade(_selected):
 		Audio.play_sfx("upgrade")
-		Audio.vibrate(15)
+		Audio.haptic(&"tick")
 		_view_of(_selected).hop()
 		_advance_hint(Hint.UPGRADE)
 
@@ -515,7 +548,7 @@ func _upgrade_selected() -> void:
 func _motor_selected() -> void:
 	if _selected != null and game.buy_motor(_selected):
 		Audio.play_sfx("upgrade")
-		Audio.vibrate(15)
+		Audio.haptic(&"tick")
 
 
 func _sell_selected() -> void:
@@ -576,6 +609,8 @@ func _on_finished(won: bool) -> void:
 	Engine.time_scale = 1.0
 	if won:
 		_celebrate()
+	else:
+		Audio.play_sfx("lose")
 	var stars: int = TdStars.from_leaks(game.sim.leaks, wave_set.star_leak_limits) if won else 0
 	var coins: int = stars * wave_set.coins_per_star
 	var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
