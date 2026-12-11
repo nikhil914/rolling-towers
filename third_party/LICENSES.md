@@ -1,5 +1,7 @@
 # Third-party licences
 
+The in-app Credits screen (`shell/credits.gd`, data in `shared/credits.gd`) shows what ships in the app. GUT is excluded from exports, so it is listed here only.
+
 | Path | Source | Licence |
 | --- | --- | --- |
 | addons/gut | [GUT 9.6.1](https://github.com/bitwes/Gut) | MIT, see addons/gut/LICENSE.md |
