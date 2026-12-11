@@ -1,0 +1,86 @@
+name: Release APK
+
+on:
+  push:
+    tags: ["v*"]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  GODOT_VERSION: 4.6.3
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-${{ env.GODOT_VERSION }}-android
+
+      - name: Download Godot and Android templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/tpl.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/tpl.tpz 'templates/android_*' 'templates/version.txt' -d /tmp/tpl
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          mv /tmp/tpl/templates/* "$dest/"
+
+      - name: Export unsigned APK
+        run: |
+          # The preset builds an AAB through Gradle; the sideload APK uses the prebuilt template instead.
+          sed -i \
+            -e 's/^gradle_build\/use_gradle_build=true/gradle_build\/use_gradle_build=false/' \
+            -e 's/^gradle_build\/export_format=1/gradle_build\/export_format=0/' \
+            -e 's/^gradle_build\/target_sdk=.*/gradle_build\/target_sdk=""/' \
+            -e 's/^package\/signed=true/package\/signed=false/' \
+            export_presets.cfg
+          mkdir -p build
+          ~/godot/godot --headless --import --path .
+          ~/godot/godot --headless --path . --export-release Android build/unsigned.apk
+          test -s build/unsigned.apk
+
+      - name: Sign APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          tools="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          ks="$RUNNER_TEMP/release.keystore"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          apk="build/rolling-towers-${GITHUB_REF_NAME#v}.apk"
+          "$tools/zipalign" -f -p 4 build/unsigned.apk build/aligned.apk
+          "$tools/apksigner" sign --ks "$ks" --ks-pass env:KEYSTORE_PASSWORD \
+            --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASSWORD \
+            --out "$apk" build/aligned.apk
+          rm -f "$ks"
+          "$tools/apksigner" verify "$apk"
+          echo "APK=$apk" >> "$GITHUB_ENV"
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/store/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then set -- --notes-file "$notes"; else set -- --generate-notes; fi
+          gh release create "$GITHUB_REF_NAME" "$APK" --title "Rolling Towers ${GITHUB_REF_NAME#v}" "$@"
