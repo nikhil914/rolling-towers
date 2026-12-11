@@ -2,6 +2,8 @@ extends Node
 ## Autoload that owns the player's save file.
 
 signal settings_changed
+## Only the volumes moved; cheaper than settings_changed, which restyles the theme.
+signal settings_volume_changed
 
 var store: SaveStore = SaveStore.new()
 
@@ -21,6 +23,13 @@ func _exit_tree() -> void:
 
 func write() -> void:
 	store.save_file()
+
+
+## Applies a setting for this session without writing the file, for values
+## that change many times a second such as a dragged slider.
+func preview_setting(key: String, value: Variant) -> void:
+	store.set_setting(key, value)
+	settings_volume_changed.emit()
 
 
 func set_setting(key: String, value: Variant) -> void:

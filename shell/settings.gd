@@ -1,6 +1,7 @@
 extends Control
 
 const THEME_MODES: PackedStringArray = ["system", "light", "dark"]
+const CREDITS_SCENE: String = "res://shell/credits.tscn"
 
 
 func _ready() -> void:
@@ -22,6 +23,7 @@ func _ready() -> void:
 	_add_toggle(grid, Strings.VIBRATION, "haptics")
 	_add_toggle(grid, Strings.SLOW_MOTION, "slow_motion")
 	_add_toggle(grid, Strings.REDUCE_MOTION, "reduce_motion")
+	_add_toggle(grid, Strings.COLOR_AID, "color_aid").accessibility_description = Strings.COLOR_AID_NOTE
 	_add_choice(grid, Strings.THEME, "theme_mode", [Strings.THEME_SYSTEM, Strings.THEME_LIGHT, Strings.THEME_DARK], Array(THEME_MODES))
 	var scales: Array = []
 	for s: float in UI.tokens().text_scales:
@@ -36,6 +38,17 @@ func _ready() -> void:
 		reset.text = Strings.TUTORIAL_RESET_DONE
 		reset.disabled = true)
 	grid.add_child(reset)
+
+	_row_label(grid, Strings.ABOUT)
+	var about: HBoxContainer = HBoxContainer.new()
+	about.add_theme_constant_override("separation", int(UI.space(1)))
+	var privacy: Button = UI.button(Strings.PRIVACY_POLICY, func() -> void: OS.shell_open(Strings.PRIVACY_URL))
+	privacy.accessibility_description = Strings.OPENS_BROWSER
+	about.add_child(privacy)
+	about.add_child(UI.button(Strings.CREDITS, func() -> void: Router.goto(CREDITS_SCENE)))
+	grid.add_child(about)
+	grid.add_child(Control.new())
+	grid.add_child(UI.label(Strings.VERSION_LINE % str(ProjectSettings.get_setting("application/config/version")), &"Muted"))
 
 
 func _row_label(grid: GridContainer, text: String) -> Label:
@@ -56,11 +69,22 @@ func _add_slider(grid: GridContainer, text: String, key: String) -> void:
 	slider.custom_minimum_size = Vector2(UI.px(240.0), UI.min_touch())
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.accessibility_name = text
-	slider.value_changed.connect(func(v: float) -> void: Save.set_setting(key, v))
+	# Dragging applies the volume at once but writes the save only on release;
+	# keyboard and screen reader steps write straight away.
+	var dragging: Array[bool] = [false]
+	slider.drag_started.connect(func() -> void: dragging[0] = true)
+	slider.drag_ended.connect(func(_changed: bool) -> void:
+		dragging[0] = false
+		Save.set_setting(key, slider.value))
+	slider.value_changed.connect(func(v: float) -> void:
+		if dragging[0]:
+			Save.preview_setting(key, v)
+		else:
+			Save.set_setting(key, v))
 	grid.add_child(slider)
 
 
-func _add_toggle(grid: GridContainer, text: String, key: String) -> void:
+func _add_toggle(grid: GridContainer, text: String, key: String) -> Button:
 	_row_label(grid, text)
 	var toggle: Button = Button.new()
 	toggle.toggle_mode = true
@@ -75,6 +99,7 @@ func _add_toggle(grid: GridContainer, text: String, key: String) -> void:
 		toggle.theme_type_variation = &"PrimaryButton" if on else &""
 		Save.set_setting(key, on))
 	grid.add_child(toggle)
+	return toggle
 
 
 ## Segmented row of buttons; exactly one is selected.
