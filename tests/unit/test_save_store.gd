@@ -78,3 +78,47 @@ func test_unlock_persists() -> void:
 	loaded.load_file()
 	assert_true(loaded.is_unlocked("bridge"))
 	assert_eq((loaded.data["unlocks"] as Array).count("bridge"), 1)
+
+
+func test_last_played_round_trip() -> void:
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	assert_eq(store.get_last_played(), {"game": "", "level": -1})
+	store.set_last_played("friendly_fire", 2)
+	store.save_file()
+	var loaded: SaveStore = SaveStore.new(TEST_PATH)
+	loaded.load_file()
+	assert_eq(loaded.get_last_played(), {"game": "friendly_fire", "level": 2})
+
+
+func test_old_save_without_last_played_gets_default() -> void:
+	var old: Dictionary = SaveStore.defaults()
+	old.erase("last_played")
+	var migrated: Dictionary = SaveStore.migrate(old)
+	assert_true(migrated.has("last_played"))
+
+
+func test_tutorial_flags_use_v1_key_and_reset() -> void:
+	var v1: Dictionary = SaveStore.defaults()
+	v1["games"] = {"rolling_towers": {"best_score": 0, "best_stars": 0, "hints_done": true}}
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	store.data = SaveStore.migrate(v1)
+	assert_true(store.is_tutorial_done("rolling_towers"))
+	assert_false(store.is_tutorial_done("island"))
+	store.set_tutorial_done("island")
+	assert_true(store.is_tutorial_done("island"))
+	store.reset_tutorials()
+	assert_false(store.is_tutorial_done("rolling_towers"))
+	assert_false(store.is_tutorial_done("island"))
+
+
+func test_new_settings_survive_round_trip() -> void:
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	store.set_setting("theme_mode", "dark")
+	store.set_setting("text_scale", 1.3)
+	store.set_setting("reduce_motion", true)
+	store.save_file()
+	var loaded: SaveStore = SaveStore.new(TEST_PATH)
+	loaded.load_file()
+	assert_eq(str(loaded.get_setting("theme_mode")), "dark")
+	assert_almost_eq(float(loaded.get_setting("text_scale")), 1.3, 0.001)
+	assert_true(bool(loaded.get_setting("reduce_motion")))
