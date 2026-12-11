@@ -16,13 +16,19 @@ func _draw() -> void:
 		return
 	var def: TdTowerDef = tower.def
 	if show_range or tower.dragged:
-		draw_circle(Vector2.ZERO, def.attack_range, Color(def.color, 0.12))
-		draw_arc(Vector2.ZERO, def.attack_range, 0.0, TAU, 64, Color(def.color, 0.5), 3.0)
+		var reach: float = tower.attack_range()
+		draw_circle(Vector2.ZERO, reach, Color(def.color, 0.12))
+		draw_arc(Vector2.ZERO, reach, 0.0, TAU, 64, Color(def.color, 0.5), 3.0)
 	var body: Color = def.color
 	if tower.stunned_left > 0.0:
 		body = body.darkened(0.5)
 	draw_circle(Vector2.ZERO, RADIUS + 6.0, Color(0, 0, 0, 0.35))
 	draw_colored_polygon(_shape(def.id), body)
+	for i: int in tower.level:
+		draw_circle(Vector2(-12.0 + 24.0 * i, RADIUS + 14.0), 7.0, Color("ffd54f"))
+	if tower.get("motor") == true:
+		draw_rect(Rect2(-RADIUS - 14.0, -8.0, 10.0, 16.0), Color("90a4ae"))
+		draw_rect(Rect2(RADIUS + 4.0, -8.0, 10.0, 16.0), Color("90a4ae"))
 	if tower.moving:
 		draw_arc(Vector2.ZERO, RADIUS + 10.0, 0.0, TAU, 32, Color.WHITE, 3.0)
 
