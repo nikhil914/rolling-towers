@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="GameCatalog" format=3]
+
+[ext_resource type="Script" path="res://shared/game_info.gd" id="1_nf14l"]
+[ext_resource type="Script" path="res://shared/game_catalog.gd" id="2_qngp3"]
+
+[sub_resource type="Resource" id="Resource_f7gnn"]
+script = ExtResource("1_nf14l")
+id = "rolling_towers"
+title = "Rolling Towers"
+tagline = "Slide towers along rails and drag them mid-wave."
+scene_path = "res://games/rolling_towers/main.tscn"
+
+[sub_resource type="Resource" id="Resource_oia23"]
+script = ExtResource("1_nf14l")
+id = "friendly_fire"
+title = "Friendly Fire Defense"
+tagline = "Missed shots keep flying. Mind your own base."
+scene_path = "res://games/friendly_fire/main.tscn"
+unlock_cost = 500
+
+[sub_resource type="Resource" id="Resource_3pe12"]
+script = ExtResource("1_nf14l")
+id = "island"
+title = "Tiny Island Builder"
+tagline = "One building per turn. The coast floods every five turns."
+scene_path = "res://games/island/main.tscn"
+unlock_cost = 500
+
+[sub_resource type="Resource" id="Resource_n06bi"]
+script = ExtResource("1_nf14l")
+id = "bridge"
+title = "Bridge on a Budget"
+tagline = "Build a bridge under budget, then send heavier trucks."
+scene_path = "res://games/bridge/main.tscn"
+unlock_cost = 1000
+
+[sub_resource type="Resource" id="Resource_em3e5"]
+script = ExtResource("1_nf14l")
+id = "ants"
+title = "Ant Colony Commander"
+tagline = "Steer a colony with scent trails, not orders."
+scene_path = "res://games/ants/main.tscn"
+unlock_cost = 1000
+
+[resource]
+script = ExtResource("2_qngp3")
+games = Array[ExtResource("1_nf14l")]([SubResource("Resource_f7gnn"), SubResource("Resource_oia23"), SubResource("Resource_3pe12"), SubResource("Resource_n06bi"), SubResource("Resource_em3e5")])
