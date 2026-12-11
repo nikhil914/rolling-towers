@@ -92,3 +92,14 @@ Version 1.3.0. Fixed A2 for the boards, A14 and A15.
 - `tools/screenshots.gd` can stage a mid-game state (`play.tscn@mid`).
 
 Character states from the template that do not apply: towers have no face, so there is no blink or mood; "near win" and "fail" poses are left to the result sheets in phase 4.
+
+### Phase 4: result sheets, quit sheet and island hints
+
+Version 1.4.0. Fixed A16, A17 and A18.
+
+- Every overlay is now a bottom sheet (`UiSheet`) that slides up over a dimmed screen; with reduce motion it fades instead.
+- Win: green title, stars that pop in one by one, the run's numbers, coins earned, and Next map as the main button when the next map is open.
+- Loss: the sheet says why and the board shows it. `TdLossReport` (pure, tested) tracks where damage came from. Rolling Towers flashes the path most enemies used. Friendly Fire flashes the base and gives the share of damage from your own missed shots when that was the main cause, else flashes the worst path. Retry is the main button.
+- Tiny Island end: stars pop in and every building pops in a wave from the centre.
+- The quit prompt is a sheet with large buttons; Back closes it.
+- Hint economy (Tiny Island): a Hint button picks the best offer and safe tile and points at it. The first hint of a run is free; later hints cost coins (`games/island/data/hints.tres`, 10 coins). Coins come only from play. The TD games keep pointing hints only, since a real-time defence has no single right move.

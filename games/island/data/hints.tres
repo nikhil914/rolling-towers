@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="IslandHintConfig" format=3]
+
+[ext_resource type="Script" path="res://games/island/island_hint_config.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+free_per_run = 1
+coin_cost = 10

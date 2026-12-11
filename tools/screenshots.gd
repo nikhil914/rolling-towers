@@ -86,8 +86,16 @@ func _stage(scene: Node, stage: String) -> void:
 						best = [0, Vector2i(x, y)]
 			island.place(best[0], best[1])
 		scene.call("_refresh")
-	if stage == "mid":
-		await process_frame
+	if stage == "win":
+		if scene.has_method("_on_finished"):
+			scene.call("_on_finished", true)
+		else:
+			scene.call("_finish")
+	elif stage == "lose":
+		var report: TdLossReport = scene.get("_report")
+		report.record_leak(0, 9)
+		(game.get("sim") as TdSim).lose()
+	await process_frame
 
 
 func _run_sim(game: Object, seconds: float) -> void:

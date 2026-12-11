@@ -5,6 +5,7 @@ const GAME_ID: String = "island"
 const MENU_SCENE: String = "res://games/island/main.tscn"
 
 @export var rules: IslandRules = preload("res://games/island/data/rules.tres")
+@export var hint_config: IslandHintConfig = preload("res://games/island/data/hints.tres")
 
 var game: IslandGame
 var daily: bool = false
@@ -22,6 +23,8 @@ var _selected_offer: int = -1
 var _preview_cell: Vector2i = Vector2i(-1, -1)
 var _overlay: Control
 var _coach: UiCoach
+var _hint_button: Button
+var _hints_used: int = 0
 var _teaching: bool = false
 
 
@@ -77,7 +80,20 @@ func _ready() -> void:
 	side.add_child(_preview_label)
 	_place_button = UI.button(Strings.BUILD_HERE, _place, true)
 	_place_button.custom_minimum_size = Vector2(UI.px(120.0), UI.min_touch())
-	side.add_child(_place_button)
+	var actions: HBoxContainer = HBoxContainer.new()
+	side.add_child(actions)
+	_place_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	actions.add_child(_place_button)
+	_hint_button = UI.button("", _use_hint)
+	_hint_button.custom_minimum_size = Vector2(UI.px(120.0), UI.min_touch())
+	_hint_button.alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var bulb: UiGlyph = UiGlyph.new(&"hint", &"accent")
+	bulb.custom_minimum_size = Vector2.ONE * UI.px(22.0)
+	bulb.scale_factor = 1.0
+	bulb.position = Vector2(UI.space(2), (UI.min_touch() - UI.px(22.0)) * 0.5)
+	bulb.size = Vector2.ONE * UI.px(22.0)
+	_hint_button.add_child(bulb)
+	actions.add_child(_hint_button)
 	_coach = UiCoach.new()
 	add_child(_coach)
 	_teaching = not Save.store.is_tutorial_done(GAME_ID)
@@ -137,6 +153,35 @@ func _place() -> void:
 	_refresh()
 
 
+func _update_hint_button() -> void:
+	var cost: int = IslandHint.cost(hint_config, _hints_used)
+	_hint_button.text = Strings.HINT_FREE if cost == 0 else Strings.HINT_COST % cost
+	_hint_button.disabled = game.over or not IslandHint.can_afford(hint_config, _hints_used, Economy.coins())
+	_hint_button.accessibility_name = Strings.HINT_A11Y_FREE if cost == 0 else Strings.HINT_A11Y_COST % cost
+
+
+## Picks the best offer and tile for the player and points at it. The first
+## hint in a run is free; later ones cost coins.
+func _use_hint() -> void:
+	var cost: int = IslandHint.cost(hint_config, _hints_used)
+	if game.over or not IslandHint.can_afford(hint_config, _hints_used, Economy.coins()):
+		return
+	var move: Dictionary = IslandHint.best_move(game)
+	if move.is_empty():
+		return
+	if cost > 0 and not Economy.spend(cost):
+		return
+	_hints_used += 1
+	Save.write()
+	var offer: int = move["offer"]
+	_offer_buttons[offer].button_pressed = true
+	_on_offer(offer)
+	_preview_cell = move["cell"]
+	_update_preview()
+	_update_hint_button()
+	_coach.tap(_board.cell_center_global(_preview_cell), Strings.HINT_RESULT % Strings.signed(int(move["points"])))
+
+
 func _water_count() -> int:
 	return game.cells.count(IslandGame.WATER)
 
@@ -154,6 +199,7 @@ func _new_water(_before: int) -> Array[Vector2i]:
 
 
 func _refresh() -> void:
+	_update_hint_button()
 	_score_label.text = Strings.SCORE % game.score()
 	_turn_label.text = Strings.TURN_LINE % [game.turn + 1, game.empty_land()]
 	var flood: int = game.turns_to_flood()
@@ -277,10 +323,12 @@ func _finish() -> void:
 	var coins: int = stars * rules.coins_per_star
 	Economy.add(coins)
 	Save.write()
-	var lines: PackedStringArray = [Strings.FINAL_SCORE % score, UI.stars_text(stars), (Strings.BEST_NEW if new_best else Strings.BEST_LINE) % maxi(best, score)]
+	var lines: PackedStringArray = [Strings.FINAL_SCORE % score, (Strings.BEST_NEW if new_best else Strings.BEST_LINE) % maxi(best, score)]
 	if coins > 0:
 		lines.append(Strings.COINS_GAINED % coins)
-	_overlay = UI.overlay(self, Strings.ISLAND_DONE, lines, [[Strings.PLAY_AGAIN, func() -> void: Router.goto("res://games/island/play.tscn")], [Strings.MENU, func() -> void: Router.goto(MENU_SCENE)]])
+	_coach.clear()
+	_board.celebrate()
+	_overlay = UI.overlay(self, Strings.ISLAND_DONE, lines, [[Strings.PLAY_AGAIN, func() -> void: Router.goto("res://games/island/play.tscn")], [Strings.MENU, func() -> void: Router.goto(MENU_SCENE)]], stars, &"Success")
 
 
 func handle_back() -> bool:

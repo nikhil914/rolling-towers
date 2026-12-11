@@ -56,6 +56,16 @@ func animate_place(cell: Vector2i) -> void:
 	_pops[cell] = 0.0
 
 
+## Pops every building in a wave from the centre, for the end of a game.
+func celebrate() -> void:
+	var mid: Vector2 = Vector2.ONE * (game.rules.size - 1) * 0.5
+	for y: int in game.rules.size:
+		for x: int in game.rules.size:
+			var cell: Vector2i = Vector2i(x, y)
+			if game.at(cell) >= 0:
+				_pops[cell] = -Vector2(cell).distance_to(mid) * UI.motion(0.06)
+
+
 func animate_flood(flooded: Array[Vector2i]) -> void:
 	for cell: Vector2i in flooded:
 		_floods[cell] = 0.0
@@ -134,7 +144,7 @@ func _draw() -> void:
 			if here >= 0:
 				var grow: float = 1.0
 				if _pops.has(cell):
-					var p: float = clampf(float(_pops[cell]) / UI.motion(POP_SECONDS), 0.0, 1.0)
+					var p: float = clampf(maxf(float(_pops[cell]), 0.0) / UI.motion(POP_SECONDS), 0.0, 1.0)
 					grow = 1.0 + sin(p * PI) * (0.0 if UI.reduce_motion() else 0.18)
 				_draw_building(rect, game.rules.buildings[here], 1.0, grow)
 	if preview_kind >= 0 and game.in_grid(preview_cell):
