@@ -2,7 +2,7 @@
 
 ## Before the first build
 
-- [ ] Choose the package name and set `package/unique_name` in `export_presets.cfg`. It cannot change after the first upload.
+- [x] Package name: `com.redbeickdev.rollingtower` (set in `export_presets.cfg`). It cannot change after the first upload.
 - [ ] Replace the placeholder icons in `art/icon/` (192x192 main, 432x432 adaptive foreground and background).
 - [ ] In Godot: Editor > Manage Export Templates > download 4.6.3. Then Project > Install Android Build Template.
 - [ ] Create an upload keystore (keep it and its password outside the repo), then set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`. Do not set the debug keystore variables in the same shell.
