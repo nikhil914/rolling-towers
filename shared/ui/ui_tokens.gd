@@ -32,6 +32,29 @@ const DEFAULT_PATH: String = "res://shared/ui/tokens.tres"
 @export var body_weight: int = 600
 @export var light: UiPalette
 @export var dark: UiPalette
+@export var board_light: UiBoardPalette
+@export var board_dark: UiBoardPalette
+
+@export_group("Pieces")
+## How far a picked-up piece rises, in dp.
+@export var piece_lift_dp: float = 10.0
+## Largest lean while moving, in radians, and the speed (dp per second) that reaches it.
+@export var piece_lean_max: float = 0.22
+@export var piece_lean_speed_dp: float = 240.0
+## Squash on landing as a fraction of size, and the spring that settles it.
+@export var piece_squash: float = 0.22
+@export var piece_spring: float = 260.0
+@export var piece_damping: float = 14.0
+## Idle breathing as a fraction of size, and its period in seconds.
+@export var piece_breathe: float = 0.025
+@export var piece_breathe_seconds: float = 2.4
+## Invalid-move shake: duration in seconds, distance in dp, shakes per second.
+@export var piece_bonk_seconds: float = 0.3
+@export var piece_bonk_dp: float = 4.0
+@export var piece_bonk_rate: float = 28.0
+## Hop height in dp and duration of one hop in seconds.
+@export var piece_hop_dp: float = 14.0
+@export var piece_hop_seconds: float = 0.32
 
 
 static func load_default() -> UiTokens:
@@ -53,3 +76,7 @@ func font_px(style: StringName, text_scale: float = 1.0) -> int:
 
 func palette(dark_mode: bool) -> UiPalette:
 	return dark if dark_mode else light
+
+
+func board(dark_mode: bool) -> UiBoardPalette:
+	return board_dark if dark_mode else board_light

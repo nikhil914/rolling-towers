@@ -79,3 +79,16 @@ Version 1.2.0. Fixed A9 to A13.
 - Onboarding: one pointing marker and one short line at a time. Rolling Towers: drag a tower onto a track, slide it, upgrade. Friendly Fire: drag a tower onto a spot, then a line about missed shots while placing. Tiny Island: pick a building, tap the best safe tile, build; and one warning before the first flood. The always-on rule paragraphs and bar hints are gone.
 - Settings: "First-run hints: Show again".
 - Splash: the boot splash uses the light background colour with no image, so start-up blends into Home.
+
+### Phase 3: boards, input and piece animation
+
+Version 1.3.0. Fixed A2 for the boards, A14 and A15.
+
+- Board colours moved to tokens (`UiBoardPalette`, light and dark). No colour literals are left in the game views.
+- TD maps are a felt play mat with stitched edges, raised paths and toy track with wooden ties under the rails.
+- Towers are toy pieces driven by `PieceMotion` (pure maths, tested): idle breathing, lift and stretch on pick-up, lean while sliding, squash on landing, a pop when placed, a hop on upgrade, three hops each on a win, and a shake with a fading ghost when dropped where they cannot go. Reduce motion halves distances and drops squash and breathing. Tuning lives in the tokens.
+- Enemies are round toy pieces with a shadow and highlight.
+- Tiny Island: tiles have a bevel; the ring that floods next is orange with a hatch mark. Buildings have a shape cue as well as a colour (roof, field rows, mill sails, tree, awning, dock planks). Placing pops the building; a flood shrinks the lost tiles into the sea. Dragging over the board moves a cursor one cell above the finger and only previews, so small cells are easy to aim and nothing is built by accident. The board reads touch events directly.
+- `tools/screenshots.gd` can stage a mid-game state (`play.tscn@mid`).
+
+Character states from the template that do not apply: towers have no face, so there is no blink or mood; "near win" and "fail" poses are left to the result sheets in phase 4.

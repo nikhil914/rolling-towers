@@ -3,15 +3,17 @@ extends SceneTree
 ## Run with a display (for example under xvfb-run):
 ## godot --path . --rendering-driver opengl3 --resolution 1920x1080 -s res://tools/screenshots.gd -- <out_dir> <light|dark> [scene ...]
 
+## A scene path may end in @stage to set up a mid-game state first, for
+## example res://games/rolling_towers/play.tscn@mid.
 const DEFAULT_SCENES: PackedStringArray = [
 	"res://shell/main_menu.tscn",
 	"res://shell/settings.tscn",
 	"res://games/rolling_towers/main.tscn",
-	"res://games/rolling_towers/play.tscn",
+	"res://games/rolling_towers/play.tscn@mid",
 	"res://games/friendly_fire/main.tscn",
-	"res://games/friendly_fire/play.tscn",
+	"res://games/friendly_fire/play.tscn@mid",
 	"res://games/island/main.tscn",
-	"res://games/island/play.tscn",
+	"res://games/island/play.tscn@mid",
 ]
 const SETTLE_FRAMES: int = 45
 
@@ -29,12 +31,67 @@ func _run() -> void:
 	var save: Node = root.get_node("Save")
 	(save.get("store") as SaveStore).set_setting("theme_mode", mode)
 	UI.refresh_theme()
-	for path: String in scenes:
+	for entry: String in scenes:
+		var parts: PackedStringArray = entry.split("@")
+		var path: String = parts[0]
+		var stage: String = parts[1] if parts.size() > 1 else ""
+		(save.get("store") as SaveStore).set_tutorial_done("rolling_towers", stage != "")
+		(save.get("store") as SaveStore).set_tutorial_done("friendly_fire", stage != "")
+		(save.get("store") as SaveStore).set_tutorial_done("island", stage != "")
 		change_scene_to_file(path)
+		for i: int in 3:
+			await process_frame
+		if stage != "":
+			await _stage(current_scene, stage)
 		for i: int in SETTLE_FRAMES:
 			await process_frame
 		var img: Image = root.get_texture().get_image()
-		var name: String = path.trim_prefix("res://").replace("/", "_").trim_suffix(".tscn")
-		img.save_png(out_dir.path_join("%s_%s.png" % [name, mode]))
-		print("saved ", name)
+		var file_name: String = path.trim_prefix("res://").replace("/", "_").trim_suffix(".tscn")
+		if stage != "":
+			file_name += "_" + stage
+		img.save_png(out_dir.path_join("%s_%s.png" % [file_name, mode]))
+		print("saved ", file_name)
 	quit()
+
+
+func _stage(scene: Node, stage: String) -> void:
+	var game: Variant = scene.get("game")
+	if game is RtGame:
+		var rt: RtGame = game
+		rt.sim.gold += 400
+		for i: int in mini(rt.rails.size(), 3):
+			var def: TdTowerDef = rt.config.towers[i % rt.config.towers.size()]
+			var tower: RailTower = rt.buy(def, i, rt.rails[i].get_baked_length() * 0.4)
+			if tower != null and i == 0:
+				rt.upgrade(tower)
+		_run_sim(rt, 9.0)
+	elif game is FfGame:
+		var ff: FfGame = game
+		ff.sim.gold += 400
+		for i: int in mini(ff.map.spots.size(), 3):
+			ff.buy(ff.config.towers[i % ff.config.towers.size()], i * 2)
+		_run_sim(ff, 9.0)
+	elif game is IslandGame:
+		var island: IslandGame = game
+		var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+		rng.seed = 7
+		for turn: int in 7:
+			var best: Array = [0, Vector2i(4, 4)]
+			var best_points: int = -999
+			for y: int in island.rules.size:
+				for x: int in island.rules.size:
+					var p: Dictionary = island.preview(island.offers[0], Vector2i(x, y))
+					if p["valid"] and island.ring_of(Vector2i(x, y)) >= 1 and int(p["points"]) + rng.randi_range(0, 2) > best_points:
+						best_points = int(p["points"])
+						best = [0, Vector2i(x, y)]
+			island.place(best[0], best[1])
+		scene.call("_refresh")
+	if stage == "mid":
+		await process_frame
+
+
+func _run_sim(game: Object, seconds: float) -> void:
+	var sim: TdSim = game.get("sim")
+	sim.start_next_wave()
+	for i: int in int(seconds / TdSim.STEP):
+		game.call("step", TdSim.STEP)

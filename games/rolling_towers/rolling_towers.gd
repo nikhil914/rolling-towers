@@ -41,6 +41,7 @@ var _coach: UiCoach
 var _debug_label: Label
 var _ghost: Node2D
 var _overlay: Control
+var _ghost_tween: Tween
 
 var _accumulator: float = 0.0
 var _drag_index: int = -1
@@ -119,29 +120,16 @@ func _fit_world() -> void:
 
 
 func _build_map() -> void:
-	var ground: Polygon2D = Polygon2D.new()
-	ground.color = Color("3e5f3a")
-	ground.polygon = PackedVector2Array([Vector2(-400, -200), Vector2(2320, -200), Vector2(2320, 1100), Vector2(-400, 1100)])
-	_world.add_child(ground)
-	for points: PackedVector2Array in map_def.paths:
-		var line: Line2D = Line2D.new()
-		line.points = points
-		line.width = 64.0
-		line.default_color = Color("c2a477")
-		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		_world.add_child(line)
+	var mat: TdMatView = TdMatView.new()
+	mat.rect = Rect2(Vector2.ZERO, MAP_SIZE)
+	mat.paths = map_def.paths
+	for curve: Curve2D in game.rails:
+		mat.tracks.append(curve)
+	_world.add_child(mat)
 	for i: int in map_def.rails.size():
 		var rail: Path2D = Path2D.new()
 		rail.curve = game.rails[i]
 		_world.add_child(rail)
-		var line: Line2D = Line2D.new()
-		line.points = map_def.rails[i]
-		line.width = 16.0
-		line.default_color = Color("455a64")
-		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		line.end_cap_mode = Line2D.LINE_CAP_ROUND
-		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		rail.add_child(line)
 		_rail_nodes.append(rail)
 	_entities = TdEntityView.new()
 	_world.add_child(_entities)
@@ -278,8 +266,9 @@ func _sync_towers() -> void:
 			follow = PathFollow2D.new()
 			follow.rotates = false
 			follow.loop = false
-			var view: Node2D = TdTowerView.new()
-			view.set("tower", tower)
+			var view: TdTowerView = TdTowerView.new()
+			view.tower = tower
+			view.pop()
 			follow.add_child(view)
 			_rail_nodes[tower.rail].add_child(follow)
 			_tower_nodes[tower] = follow
@@ -450,18 +439,21 @@ func _begin_buy(def: TdTowerDef) -> void:
 
 
 func _update_ghost(point: Vector2) -> void:
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+		_ghost_tween = null
 	var hit: Array = game.nearest_rail(point, UI.dp(self, tower_set.rail_grab_dp) * 3.0)
 	_ghost.visible = true
 	if hit.is_empty():
 		_ghost.position = point
-		_ghost.modulate = Color(1, 0.4, 0.4, 0.5)
+		_ghost.modulate = UI.board().invalid
 		_buy_point = Vector2.INF
 		return
 	var rail: int = hit[0]
 	var off: float = hit[1]
 	_ghost.position = game.rails[rail].sample_baked(off)
 	var ok: bool = game.can_place(_buy_def, rail, off)
-	_ghost.modulate = Color(1, 1, 1, 0.7) if ok else Color(1, 0.4, 0.4, 0.5)
+	_ghost.modulate = UI.board().valid if ok else UI.board().invalid
 	_buy_point = Vector2(rail, off) if ok else Vector2.INF
 
 
@@ -473,15 +465,45 @@ func _finish_buy() -> void:
 			Audio.vibrate(20)
 			_selected = tower
 			_advance_hint(Hint.BUY)
+		_ghost.visible = false
+	elif _ghost.visible:
+		_reject_ghost()
 	_buy_def = null
-	_ghost.visible = false
 	_buy_point = Vector2.INF
+
+
+
+func _view_of(tower: TdTower) -> TdTowerView:
+	var node: Node = _tower_nodes.get(tower)
+	if node == null:
+		return null
+	return (node if node is TdTowerView else node.get_child(0)) as TdTowerView
+
+
+## Shakes the ghost where it was dropped, then fades it out.
+func _reject_ghost() -> void:
+	_ghost.bonk()
+	Audio.play_sfx("invalid")
+	Audio.vibrate(10)
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+	_ghost_tween = create_tween()
+	_ghost_tween.tween_property(_ghost, "modulate:a", 0.0, UI.tokens().piece_bonk_seconds)
+	_ghost_tween.tween_callback(func() -> void: _ghost.visible = false)
+
+
+func _celebrate() -> void:
+	for tower: TdTower in game.towers:
+		var view: TdTowerView = _view_of(tower)
+		if view != null:
+			view.hop(3)
 
 
 func _upgrade_selected() -> void:
 	if _selected != null and game.upgrade(_selected):
 		Audio.play_sfx("upgrade")
 		Audio.vibrate(15)
+		_view_of(_selected).hop()
 		_advance_hint(Hint.UPGRADE)
 
 
@@ -547,6 +569,8 @@ func _set_paused(on: bool) -> void:
 
 func _on_finished(won: bool) -> void:
 	Engine.time_scale = 1.0
+	if won:
+		_celebrate()
 	var stars: int = TdStars.from_leaks(game.sim.leaks, wave_set.star_leak_limits) if won else 0
 	var coins: int = stars * wave_set.coins_per_star
 	var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
