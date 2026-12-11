@@ -23,10 +23,53 @@ var _aim: Vector2i = Vector2i(-1, -1)
 ## cell -> seconds since its pop or flood started.
 var _pops: Dictionary = {}
 var _floods: Dictionary = {}
+## One invisible focusable button per cell, so keyboards and screen readers
+## can move over the board. Touch still goes to the board itself.
+var _cell_buttons: Dictionary = {}
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	refresh_cells()
+
+
+## Spoken text for a cell: "Row 2, column 3, Farm, floods soon".
+static func describe(island: IslandGame, cell: Vector2i) -> String:
+	var here: int = island.at(cell)
+	var state: String = Strings.CELL_EMPTY
+	if here == IslandGame.WATER:
+		state = Strings.CELL_WATER
+	elif here >= 0:
+		state = island.rules.buildings[here].display_name
+	if here != IslandGame.WATER and island.turns_to_flood() != -1 and island.ring_of(cell) == island.floods_done:
+		state += Strings.CELL_DOOMED
+	return Strings.CELL_A11Y % [cell.y + 1, cell.x + 1, state]
+
+
+## Builds the cell buttons on first use and updates what they say.
+func refresh_cells() -> void:
+	if game == null:
+		return
+	var empty: StyleBoxEmpty = StyleBoxEmpty.new()
+	for y: int in game.rules.size:
+		for x: int in game.rules.size:
+			var cell: Vector2i = Vector2i(x, y)
+			var b: Button = _cell_buttons.get(cell) as Button
+			if b == null:
+				b = Button.new()
+				b.flat = true
+				b.mouse_filter = Control.MOUSE_FILTER_IGNORE
+				b.focus_mode = Control.FOCUS_ALL
+				for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"hover_pressed"]:
+					b.add_theme_stylebox_override(state, empty)
+				var rect: Rect2 = _cell_rect(cell)
+				b.position = rect.position
+				b.size = rect.size
+				b.focus_entered.connect(func() -> void: cell_aimed.emit(cell))
+				b.pressed.connect(func() -> void: cell_tapped.emit(cell))
+				add_child(b)
+				_cell_buttons[cell] = b
+			b.accessibility_name = describe(game, cell)
 
 
 func board_size() -> Vector2:
