@@ -1,0 +1,44 @@
+extends Node2D
+## Draws one rail tower. Lives under a PathFollow2D that follows the tower's offset.
+
+const RADIUS: float = 34.0
+
+var tower: RailTower
+var show_range: bool = false
+
+
+func _process(_delta: float) -> void:
+	queue_redraw()
+
+
+func _draw() -> void:
+	if tower == null:
+		return
+	var def: TdTowerDef = tower.def
+	if show_range or tower.dragged:
+		draw_circle(Vector2.ZERO, def.attack_range, Color(def.color, 0.12))
+		draw_arc(Vector2.ZERO, def.attack_range, 0.0, TAU, 64, Color(def.color, 0.5), 3.0)
+	var body: Color = def.color
+	if tower.stunned_left > 0.0:
+		body = body.darkened(0.5)
+	draw_circle(Vector2.ZERO, RADIUS + 6.0, Color(0, 0, 0, 0.35))
+	draw_colored_polygon(_shape(def.id), body)
+	if tower.moving:
+		draw_arc(Vector2.ZERO, RADIUS + 10.0, 0.0, TAU, 32, Color.WHITE, 3.0)
+
+
+func _shape(id: String) -> PackedVector2Array:
+	var sides: int = 3
+	match id:
+		"mortar":
+			sides = 4
+		"frost":
+			sides = 6
+		"wall":
+			sides = 4
+	var points: PackedVector2Array = []
+	var start: float = -PI / 2.0 if sides != 4 else PI / 4.0
+	for i: int in sides:
+		var a: float = start + TAU * i / sides
+		points.append(Vector2(cos(a), sin(a)) * RADIUS)
+	return points
