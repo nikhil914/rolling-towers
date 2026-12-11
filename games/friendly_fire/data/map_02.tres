@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_wr8fo"]
+
+[resource]
+script = ExtResource("1_wr8fo")
+id = "ring_road"
+display_name = "Ring Road"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 160, 1600, 160, 1600, 780, 360, 780, 360, 460, 960, 460)])
+spots = PackedVector2Array(700, 300, 1100, 300, 1400, 470, 1100, 640, 700, 640, 200, 300, 200, 640, 1780, 470, 1000, 880, 1300, 60)

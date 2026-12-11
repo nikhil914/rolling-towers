@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TdLevelList" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_level.gd" id="1_i7xih"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/map_01.tres" id="2_fwass"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/waves_01.tres" id="3_54nu3"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/map_02.tres" id="4_32hsm"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/waves_02.tres" id="5_todby"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/map_03.tres" id="6_elg4x"]
+[ext_resource type="Resource" path="res://games/friendly_fire/data/waves_03.tres" id="7_o8vpl"]
+[ext_resource type="Script" path="res://shared/td/td_level_list.gd" id="8_jrf88"]
+
+[sub_resource type="Resource" id="Resource_b61l2"]
+script = ExtResource("1_i7xih")
+map = ExtResource("2_fwass")
+waves = ExtResource("3_54nu3")
+
+[sub_resource type="Resource" id="Resource_ufv5e"]
+script = ExtResource("1_i7xih")
+map = ExtResource("4_32hsm")
+waves = ExtResource("5_todby")
+stars_to_unlock = 2
+
+[sub_resource type="Resource" id="Resource_d5yum"]
+script = ExtResource("1_i7xih")
+map = ExtResource("6_elg4x")
+waves = ExtResource("7_o8vpl")
+stars_to_unlock = 5
+
+[resource]
+script = ExtResource("8_jrf88")
+levels = Array[ExtResource("1_i7xih")]([SubResource("Resource_b61l2"), SubResource("Resource_ufv5e"), SubResource("Resource_d5yum")])
