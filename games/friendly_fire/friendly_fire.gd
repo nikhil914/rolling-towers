@@ -1,0 +1,527 @@
+extends Node2D
+## Friendly Fire Defense play scene. Builds the level from data and forwards touch input to FfGame.
+
+const GAME_ID: String = "friendly_fire"
+const LEVELS_SCENE: String = "res://games/friendly_fire/main.tscn"
+const MAP_SIZE: Vector2 = Vector2(1920, 900)
+const BAR_HEIGHT: float = 180.0
+const SHAKE_SECONDS: float = 0.25
+const SHAKE_PIXELS: float = 10.0
+const LINE_COLORS: Dictionary = {
+	-1: Color(1, 1, 1, 0.18),
+	TdObstacle.Kind.BASE: Color(1, 0.25, 0.25, 0.8),
+	TdObstacle.Kind.TOWER: Color(1, 0.75, 0.2, 0.7),
+	TdObstacle.Kind.WALL: Color(0.6, 0.8, 1, 0.6),
+}
+
+@export var config: FfConfig = preload("res://games/friendly_fire/data/config.tres")
+@export var levels: TdLevelList = preload("res://games/friendly_fire/data/levels.tres")
+
+var game: FfGame
+var wave_set: TdWaveSet
+var map_def: TdMapDef
+var speed: float = 1.0
+var paused: bool = false
+
+var _world: Node2D
+var _board: Node2D
+var _towers_layer: Node2D
+var _tower_nodes: Dictionary = {}
+var _entities: TdEntityView
+var _hud: CanvasLayer
+var _top_bar: Control
+var _bottom_bar: Control
+var _wave_label: Label
+var _base_label: Label
+var _gold_label: Label
+var _next_button: Button
+var _speed_button: Button
+var _buy_buttons: Array[Button] = []
+var _wall_button: Button
+var _select_box: HBoxContainer
+var _upgrade_button: Button
+var _sell_button: Button
+var _bar_hint: Label
+var _debug_label: Label
+var _ghost: TdTowerView
+var _overlay: Control
+
+var _accumulator: float = 0.0
+var _selected: FfTower
+var _buy_def: TdTowerDef
+var _buying_wall: bool = false
+var _drag_index: int = -1
+var _ghost_point: Vector2 = Vector2.INF
+var _ghost_spot: int = -1
+var _preview: Array[Dictionary] = []
+var _shake_left: float = 0.0
+var _fx_rng: RandomNumberGenerator = RandomNumberGenerator.new()
+var _world_origin: Vector2 = Vector2.ZERO
+
+
+func _ready() -> void:
+	_world = Node2D.new()
+	add_child(_world)
+	_hud = CanvasLayer.new()
+	add_child(_hud)
+	get_viewport().size_changed.connect(_fit_world)
+	_start(LevelSession.index)
+
+
+func _start(index: int) -> void:
+	LevelSession.index = index
+	var level: TdLevel = levels.levels[index]
+	wave_set = level.waves
+	map_def = level.map
+	for child: Node in _world.get_children():
+		child.queue_free()
+	for child: Node in _hud.get_children():
+		child.queue_free()
+	_tower_nodes.clear()
+	_buy_buttons.clear()
+	_overlay = null
+	_selected = null
+	_cancel_buy()
+	_accumulator = 0.0
+	_shake_left = 0.0
+	paused = false
+	speed = 1.0
+	game = FfGame.new(config, wave_set, map_def, int(Time.get_unix_time_from_system()))
+	game.sim.bounds = Rect2(Vector2.ZERO, MAP_SIZE).grow(120.0)
+	game.sim.finished.connect(_on_finished)
+	game.base_damaged.connect(_on_base_damaged)
+	game.tower_stunned.connect(func(_t: FfTower) -> void: Audio.play_sfx("stun"))
+	_build_map()
+	_build_hud()
+	_fit_world()
+	_apply_time_scale()
+
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+
+func handle_back() -> bool:
+	if _overlay != null:
+		Router.goto(LEVELS_SCENE)
+	else:
+		_set_paused(true)
+	return true
+
+
+func _fit_world() -> void:
+	var view: Vector2 = get_viewport_rect().size
+	var play_height: float = view.y - BAR_HEIGHT
+	_world_origin = Vector2((view.x - MAP_SIZE.x) * 0.5, maxf((play_height - MAP_SIZE.y) * 0.5, 0.0))
+	_world.position = _world_origin
+
+
+func _build_map() -> void:
+	var ground: Polygon2D = Polygon2D.new()
+	ground.color = Color("4a4e3a")
+	ground.polygon = PackedVector2Array([Vector2(-400, -200), Vector2(2320, -200), Vector2(2320, 1100), Vector2(-400, 1100)])
+	_world.add_child(ground)
+	for points: PackedVector2Array in map_def.paths:
+		var line: Line2D = Line2D.new()
+		line.points = points
+		line.width = 64.0
+		line.default_color = Color("b59a6d")
+		line.joint_mode = Line2D.LINE_JOINT_ROUND
+		_world.add_child(line)
+	_board = Node2D.new()
+	_board.draw.connect(_draw_board)
+	_world.add_child(_board)
+	_towers_layer = Node2D.new()
+	_world.add_child(_towers_layer)
+	_entities = TdEntityView.new()
+	_world.add_child(_entities)
+	_entities.bind(game.sim)
+	_ghost = TdTowerView.new()
+	_ghost.visible = false
+	_world.add_child(_ghost)
+
+
+func _draw_board() -> void:
+	var font: Font = ThemeDB.fallback_font
+	for i: int in map_def.spots.size():
+		var taken: bool = game.spot_taken(i)
+		var color: Color = Color(1, 1, 1, 0.12) if not taken else Color(1, 1, 1, 0.05)
+		if i == _ghost_spot:
+			color = Color(1, 1, 1, 0.35)
+		_board.draw_circle(map_def.spots[i], config.tower_radius + 12.0, color)
+	var base: TdObstacle = game.base
+	var base_rect: Rect2 = Rect2(base.position - Vector2.ONE * base.radius, Vector2.ONE * base.radius * 2.0)
+	_board.draw_rect(base_rect, Color("5c6bc0"))
+	_board.draw_rect(base_rect, Color("c5cae9"), false, 6.0)
+	_board.draw_string(font, base.position + Vector2(-base.radius, 14), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, 40, Color.WHITE)
+	for wall: TdObstacle in game.walls:
+		var r: float = wall.radius
+		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), Color("78909c"))
+		for k: int in wall.hp:
+			_board.draw_circle(wall.position + Vector2(-r + 8.0 + 14.0 * k, -r - 10.0), 5.0, Color("cfd8dc"))
+	for line: Dictionary in _preview:
+		var kind: int = int(line["kind"])
+		_board.draw_line(line["from"], line["to"], LINE_COLORS[kind], 3.0 if kind == -1 else 5.0)
+		if kind != -1:
+			_board.draw_circle(line["to"], 10.0, LINE_COLORS[kind])
+
+
+func _outlined(l: Label) -> Label:
+	l.add_theme_constant_override("outline_size", 8)
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.7))
+	return l
+
+
+func _build_hud() -> void:
+	var theme: Theme = UI.make_theme()
+	var top: HBoxContainer = HBoxContainer.new()
+	top.theme = theme
+	top.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	top.offset_left = 24
+	top.offset_right = -24
+	top.offset_top = 16
+	top.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hud.add_child(top)
+	_top_bar = top
+	top.add_child(UI.button("Pause", _set_paused.bind(true)))
+	_speed_button = UI.button("1x", _toggle_speed)
+	_speed_button.custom_minimum_size.x = UI.MIN_TOUCH * 1.5
+	top.add_child(_speed_button)
+	_wave_label = _outlined(UI.label(""))
+	_base_label = _outlined(UI.label(""))
+	_gold_label = _outlined(UI.label("", UI.FONT_SIZE, UI.ACCENT))
+	for l: Label in [_wave_label, _base_label, _gold_label]:
+		top.add_child(l)
+	var spacer: Control = Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top.add_child(spacer)
+	_next_button = UI.button("Start wave", func() -> void: game.sim.start_next_wave())
+	top.add_child(_next_button)
+
+	var bar: PanelContainer = PanelContainer.new()
+	bar.theme = theme
+	bar.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	bar.offset_top = -BAR_HEIGHT
+	_hud.add_child(bar)
+	_bottom_bar = bar
+	var row: HBoxContainer = HBoxContainer.new()
+	bar.add_child(row)
+	for def: TdTowerDef in config.towers:
+		var b: Button = UI.button("%s  %d" % [def.display_name, def.cost], func() -> void: pass)
+		b.custom_minimum_size = Vector2(260, 120)
+		b.add_theme_color_override("font_color", def.color.lightened(0.3))
+		b.add_theme_color_override("font_disabled_color", def.color.darkened(0.4))
+		b.button_down.connect(_begin_buy.bind(def))
+		row.add_child(b)
+		_buy_buttons.append(b)
+	_wall_button = UI.button("Wall  %d" % config.wall_cost, func() -> void: pass)
+	_wall_button.custom_minimum_size = Vector2(220, 120)
+	_wall_button.button_down.connect(_begin_wall)
+	row.add_child(_wall_button)
+	row.add_child(VSeparator.new())
+	_bar_hint = UI.label("Missed shots keep flying. Watch the red lines.", 28, UI.MUTED)
+	_bar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(_bar_hint)
+	_select_box = HBoxContainer.new()
+	_select_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_select_box.alignment = BoxContainer.ALIGNMENT_END
+	row.add_child(_select_box)
+	_upgrade_button = UI.button("Upgrade", _upgrade_selected)
+	_sell_button = UI.button("Sell", _sell_selected)
+	for b: Button in [_upgrade_button, _sell_button]:
+		b.custom_minimum_size = Vector2(250, 120)
+		_select_box.add_child(b)
+
+	if OS.is_debug_build():
+		_debug_label = _outlined(UI.label("", 24, Color.WHITE))
+		_debug_label.position = Vector2(24, 120)
+		_hud.add_child(_debug_label)
+
+
+func _process(delta: float) -> void:
+	if not paused:
+		_accumulator += delta
+		var steps: int = 0
+		while _accumulator >= TdSim.STEP and steps < 8:
+			game.step(TdSim.STEP)
+			_accumulator -= TdSim.STEP
+			steps += 1
+		if steps == 8:
+			_accumulator = 0.0
+	if _shake_left > 0.0:
+		_shake_left -= delta / maxf(Engine.time_scale, 0.01)
+		var strength: float = SHAKE_PIXELS * maxf(_shake_left / SHAKE_SECONDS, 0.0)
+		_world.position = _world_origin + Vector2(_fx_rng.randf_range(-1, 1), _fx_rng.randf_range(-1, 1)) * strength
+	_sync_towers()
+	_update_hud()
+	_board.queue_redraw()
+
+
+func _sync_towers() -> void:
+	for tower: TdTower in _tower_nodes.keys():
+		if not game.towers.has(tower):
+			(_tower_nodes[tower] as Node).queue_free()
+			_tower_nodes.erase(tower)
+	for tower: FfTower in game.towers:
+		var view: TdTowerView = _tower_nodes.get(tower)
+		if view == null:
+			view = TdTowerView.new()
+			view.tower = tower
+			view.position = tower.position
+			_towers_layer.add_child(view)
+			_tower_nodes[tower] = view
+		view.show_range = tower == _selected
+
+
+func _update_hud() -> void:
+	var sim: TdSim = game.sim
+	var runner: TdWaveRunner = sim.runner
+	_wave_label.text = "Wave %d/%d" % [runner.wave_index + 1, runner.wave_count()]
+	_base_label.text = "Base %d/%d" % [game.base_hp, config.base_hp]
+	_gold_label.text = "Gold %d" % sim.gold
+	var countdown: float = runner.seconds_to_next_wave(sim.time)
+	_next_button.visible = countdown > 0.0 and not sim.is_over()
+	_next_button.text = "Start wave (%d)" % ceili(countdown)
+	for i: int in _buy_buttons.size():
+		_buy_buttons[i].disabled = config.towers[i].cost > sim.gold
+	_wall_button.disabled = config.wall_cost > sim.gold
+	_select_box.visible = _selected != null
+	_bar_hint.visible = _selected == null
+	if _selected != null:
+		var cost: int = _selected.next_upgrade_cost()
+		_upgrade_button.text = "Upgrade %d" % cost if cost >= 0 else "Max level"
+		_upgrade_button.disabled = cost < 0 or cost > sim.gold
+		_sell_button.text = "Sell +%d" % _selected.sell_value(config.sell_ratio)
+	if _debug_label != null:
+		_debug_label.text = "FPS %d  enemies %d  shots %d  strays %d  time x%.2f" % [Engine.get_frames_per_second(), sim.enemies.size(), sim.projectiles.size(), sim.strays, Engine.time_scale]
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not OS.is_debug_build() or not event.is_pressed() or event.is_echo():
+		return
+	var key: InputEventKey = event as InputEventKey
+	match key.keycode:
+		KEY_N:
+			game.sim.start_next_wave()
+		KEY_1:
+			speed = 1.0
+		KEY_2:
+			speed = 2.0
+		KEY_3:
+			speed = 3.0
+	_apply_time_scale()
+
+
+func _input(event: InputEvent) -> void:
+	if game.sim.is_over() or paused:
+		return
+	if event is InputEventScreenTouch:
+		var touch: InputEventScreenTouch = event
+		if touch.pressed:
+			_on_press(touch.index, touch.position)
+		elif _is_buying() and (touch.index == _drag_index or _drag_index == -1):
+			_finish_buy()
+	elif event is InputEventScreenDrag:
+		var drag: InputEventScreenDrag = event
+		if _is_buying():
+			if _drag_index == -1:
+				_drag_index = drag.index
+			if drag.index == _drag_index:
+				_update_ghost(_to_world(drag.position))
+
+
+func _on_press(index: int, screen_pos: Vector2) -> void:
+	if _is_buying():
+		_drag_index = index
+		return
+	if _over_hud(screen_pos):
+		return
+	var point: Vector2 = _to_world(screen_pos)
+	_selected = game.tower_at(point, UI.dp(self, config.spot_snap_dp))
+
+
+func _is_buying() -> bool:
+	return _buy_def != null or _buying_wall
+
+
+func _begin_buy(def: TdTowerDef) -> void:
+	if def.cost > game.sim.gold:
+		return
+	_cancel_buy()
+	_buy_def = def
+	_selected = null
+	_ghost.tower = TdTower.new(def)
+	_ghost.show_range = true
+	_apply_time_scale()
+
+
+func _begin_wall() -> void:
+	if config.wall_cost > game.sim.gold:
+		return
+	_cancel_buy()
+	_buying_wall = true
+	_selected = null
+	_apply_time_scale()
+
+
+func _update_ghost(point: Vector2) -> void:
+	_ghost_point = Vector2.INF
+	_ghost_spot = -1
+	_preview.clear()
+	if _buying_wall:
+		_ghost.visible = false
+		if game.can_place_wall(point):
+			_ghost_point = point
+		_board.queue_redraw()
+		_draw_wall_ghost(point)
+		return
+	_ghost.visible = true
+	var spot: int = game.nearest_free_spot(point, UI.dp(self, config.spot_snap_dp) * 2.0)
+	if spot == -1:
+		_ghost.position = point
+		_ghost.modulate = Color(1, 0.4, 0.4, 0.5)
+		return
+	_ghost_spot = spot
+	_ghost.position = map_def.spots[spot]
+	_ghost.modulate = Color(1, 1, 1, 0.75)
+	_preview = game.fire_preview(map_def.spots[spot], _buy_def)
+
+
+func _draw_wall_ghost(point: Vector2) -> void:
+	_ghost.visible = true
+	_ghost.tower = null
+	_ghost.position = point
+	_ghost.queue_redraw()
+	_ghost.modulate = Color(1, 1, 1, 0.8) if _ghost_point != Vector2.INF else Color(1, 0.4, 0.4, 0.6)
+	if _ghost.get_child_count() == 0:
+		var block: Polygon2D = Polygon2D.new()
+		var r: float = config.wall_radius
+		block.polygon = PackedVector2Array([Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)])
+		block.color = Color("78909c")
+		_ghost.add_child(block)
+
+
+func _finish_buy() -> void:
+	if _buy_def != null and _ghost_spot != -1:
+		var tower: FfTower = game.buy(_buy_def, _ghost_spot)
+		if tower != null:
+			Audio.play_sfx("place")
+			Audio.vibrate(20)
+			_selected = tower
+	elif _buying_wall and _ghost_point != Vector2.INF:
+		if game.build_wall(_ghost_point) != null:
+			Audio.play_sfx("place")
+			Audio.vibrate(20)
+	_cancel_buy()
+	_apply_time_scale()
+
+
+func _cancel_buy() -> void:
+	_buy_def = null
+	_buying_wall = false
+	_drag_index = -1
+	_ghost_point = Vector2.INF
+	_ghost_spot = -1
+	_preview.clear()
+	if _ghost != null:
+		_ghost.visible = false
+		for child: Node in _ghost.get_children():
+			child.queue_free()
+
+
+func _upgrade_selected() -> void:
+	if _selected != null and game.upgrade(_selected):
+		Audio.play_sfx("upgrade")
+		Audio.vibrate(15)
+
+
+func _sell_selected() -> void:
+	if _selected != null:
+		game.sell(_selected)
+		Audio.play_sfx("sell")
+		_selected = null
+
+
+func _toggle_speed() -> void:
+	speed = 2.0 if speed < 2.0 else 1.0
+	_speed_button.text = "%dx" % int(speed)
+	_apply_time_scale()
+
+
+func _apply_time_scale() -> void:
+	var slow: bool = bool(Save.store.get_setting("slow_motion")) and _is_buying()
+	Engine.time_scale = speed * (0.5 if slow else 1.0)
+
+
+func _over_hud(screen_pos: Vector2) -> bool:
+	if _overlay != null or _bottom_bar.get_global_rect().has_point(screen_pos):
+		return true
+	for child: Node in _top_bar.find_children("*", "Button", true, false):
+		var b: Button = child as Button
+		if b.visible and b.get_global_rect().has_point(screen_pos):
+			return true
+	return false
+
+
+func _to_world(screen_pos: Vector2) -> Vector2:
+	return _world.get_global_transform_with_canvas().affine_inverse() * screen_pos
+
+
+func _on_base_damaged(_hp: int) -> void:
+	Audio.play_sfx("base_hit")
+	Audio.vibrate(30)
+	_shake_left = SHAKE_SECONDS
+
+
+func _set_paused(on: bool) -> void:
+	if game.sim.is_over():
+		return
+	paused = on
+	_cancel_buy()
+	if on:
+		Engine.time_scale = 1.0
+		_show_overlay("Paused", [], [["Resume", _set_paused.bind(false)], ["Retry", _retry], ["Levels", Router.goto.bind(LEVELS_SCENE)]])
+	else:
+		_close_overlay()
+		_apply_time_scale()
+
+
+func _on_finished(won: bool) -> void:
+	Engine.time_scale = 1.0
+	_cancel_buy()
+	var lost_hp: int = config.base_hp - game.base_hp
+	var stars: int = TdStars.from_leaks(lost_hp, wave_set.star_leak_limits) if won else 0
+	var coins: int = stars * wave_set.coins_per_star
+	var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
+	if won:
+		Economy.add(coins)
+		map_stars[map_def.id] = maxi(int(map_stars.get(map_def.id, 0)), stars)
+		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
+	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
+	Save.write()
+	var lines: PackedStringArray = [UI.stars_text(stars), "Base %d/%d   Stray hits %d" % [game.base_hp, config.base_hp, game.sim.strays]]
+	if coins > 0:
+		lines.append("+%d coins" % coins)
+	var buttons: Array = [["Retry", _retry]]
+	var next: int = LevelSession.index + 1
+	if won and next < levels.levels.size() and levels.is_unlocked(next, map_stars):
+		buttons.append(["Next map", _start.bind(next)])
+	buttons.append(["Levels", Router.goto.bind(LEVELS_SCENE)])
+	_show_overlay("Base held" if won else "Base destroyed", lines, buttons)
+
+
+func _show_overlay(title: String, lines: PackedStringArray, buttons: Array) -> void:
+	_close_overlay()
+	_overlay = UI.overlay(_hud, title, lines, buttons)
+
+
+func _close_overlay() -> void:
+	if _overlay != null:
+		_overlay.queue_free()
+		_overlay = null
+
+
+func _retry() -> void:
+	_start(LevelSession.index)
