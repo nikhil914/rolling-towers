@@ -37,8 +37,7 @@ var _select_box: HBoxContainer
 var _upgrade_button: Button
 var _motor_button: Button
 var _sell_button: Button
-var _bar_hint: Label
-var _hint_label: Label
+var _coach: UiCoach
 var _debug_label: Label
 var _ghost: Node2D
 var _overlay: Control
@@ -92,7 +91,8 @@ func _start(index: int) -> void:
 	game.sim.finished.connect(_on_finished)
 	game.sim.enemy_leaked.connect(_on_leak)
 	game.sim.wave_started.connect(_on_wave_started)
-	_hint = Hint.DONE if bool(Save.store.get_game_value(GAME_ID, "hints_done", false)) else Hint.BUY
+	_hint = Hint.DONE if Save.store.is_tutorial_done(GAME_ID) else Hint.BUY
+	Save.store.set_last_played(GAME_ID, index)
 	_build_map()
 	_build_hud()
 	_fit_world()
@@ -220,10 +220,10 @@ func _build_hud() -> void:
 		row.add_child(b)
 		_buy_buttons.append(b)
 	row.add_child(VSeparator.new())
-	_bar_hint = UI.label(Strings.RT_BAR_HINT, &"Muted")
-	_bar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(_bar_hint)
+	var bar_spacer: Control = Control.new()
+	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(bar_spacer)
 	_select_box = HBoxContainer.new()
 	_select_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_select_box.alignment = BoxContainer.ALIGNMENT_END
@@ -235,13 +235,8 @@ func _build_hud() -> void:
 		b.custom_minimum_size = Vector2(UI.px(83.0), UI.min_touch())
 		_select_box.add_child(b)
 
-	_hint_label = _outlined(UI.label("", &"Title"))
-	_hint_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
-	_hint_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_hint_label.offset_top = UI.min_touch() + UI.space(4) * 2.0
-	_hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_hud.add_child(_hint_label)
+	_coach = UiCoach.new()
+	_hud.add_child(_coach)
 
 	if OS.is_debug_build():
 		_debug_label = _outlined(UI.label("", &"Caption"))
@@ -304,7 +299,6 @@ func _update_hud() -> void:
 	for i: int in _buy_buttons.size():
 		_buy_buttons[i].disabled = tower_set.towers[i].cost > sim.gold
 	_select_box.visible = _selected != null
-	_bar_hint.visible = _selected == null
 	if _selected != null:
 		var cost: int = _selected.next_upgrade_cost()
 		_upgrade_button.text = Strings.UPGRADE % cost if cost >= 0 else Strings.MAX_LEVEL
@@ -312,16 +306,36 @@ func _update_hud() -> void:
 		_motor_button.text = Strings.MOTOR % tower_set.motor_cost if not _selected.motor else Strings.MOTOR_FITTED
 		_motor_button.disabled = _selected.motor or tower_set.motor_cost > sim.gold
 		_sell_button.text = Strings.SELL % _selected.sell_value(tower_set.sell_ratio)
-	_hint_label.visible = _hint != Hint.DONE and _overlay == null
-	match _hint:
-		Hint.BUY:
-			_hint_label.text = Strings.RT_HINT_BUY
-		Hint.DRAG:
-			_hint_label.text = Strings.RT_HINT_DRAG
-		Hint.UPGRADE:
-			_hint_label.text = Strings.RT_HINT_UPGRADE
+	_update_coach()
 	if _debug_label != null:
 		_debug_label.text = "FPS %d  enemies %d  shots %d  time x%.2f" % [Engine.get_frames_per_second(), sim.enemies.size(), sim.projectiles.size(), Engine.time_scale]
+
+
+## One pointing hint at a time on the first run: buy, slide, upgrade.
+func _update_coach() -> void:
+	if _hint == Hint.DONE or _overlay != null or _buy_def != null or _drag_tower != null:
+		_coach.clear()
+		return
+	var world_xform: Transform2D = _world.get_global_transform_with_canvas()
+	match _hint:
+		Hint.BUY:
+			var rail: Curve2D = game.rails[0]
+			_coach.drag(_buy_buttons[0].get_global_rect().get_center(), world_xform * rail.sample_baked(rail.get_baked_length() * 0.5), Strings.RT_HINT_BUY)
+		Hint.DRAG, Hint.UPGRADE:
+			if game.towers.is_empty():
+				_coach.clear()
+				return
+			var tower: RailTower = game.towers[0]
+			var curve: Curve2D = game.rails[tower.rail]
+			var at: Vector2 = world_xform * curve.sample_baked(tower.offset)
+			if _hint == Hint.DRAG:
+				var reach: float = UI.px(60.0)
+				var ahead: float = tower.offset + reach if tower.offset + reach <= curve.get_baked_length() else tower.offset - reach
+				_coach.drag(at, world_xform * curve.sample_baked(ahead), Strings.RT_HINT_DRAG)
+			elif _selected == tower:
+				_coach.tap(_upgrade_button.get_global_rect().get_center(), Strings.RT_HINT_UPGRADE)
+			else:
+				_coach.tap(at, Strings.RT_HINT_UPGRADE)
 
 
 func _advance_hint(done: Hint) -> void:
@@ -333,7 +347,7 @@ func _advance_hint(done: Hint) -> void:
 
 func _finish_hints() -> void:
 	_hint = Hint.DONE
-	Save.store.set_game_value(GAME_ID, "hints_done", true)
+	Save.store.set_tutorial_done(GAME_ID)
 	Save.write()
 
 

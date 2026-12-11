@@ -27,6 +27,15 @@ func _ready() -> void:
 	for s: float in UI.tokens().text_scales:
 		scales.append(s)
 	_add_choice(grid, Strings.TEXT_SIZE, "text_scale", Array(Strings.TEXT_SIZES), scales)
+	_row_label(grid, Strings.TUTORIAL)
+	var reset: Button = UI.button(Strings.TUTORIAL_RESET, func() -> void: pass)
+	reset.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	reset.pressed.connect(func() -> void:
+		Save.store.reset_tutorials()
+		Save.write()
+		reset.text = Strings.TUTORIAL_RESET_DONE
+		reset.disabled = true)
+	grid.add_child(reset)
 
 
 func _row_label(grid: GridContainer, text: String) -> Label:

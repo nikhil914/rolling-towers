@@ -21,6 +21,8 @@ var _place_button: Button
 var _selected_offer: int = -1
 var _preview_cell: Vector2i = Vector2i(-1, -1)
 var _overlay: Control
+var _coach: UiCoach
+var _teaching: bool = false
 
 
 func _ready() -> void:
@@ -53,7 +55,6 @@ func _ready() -> void:
 	side.add_child(_turn_label)
 	_flood_label = UI.label("", &"Danger")
 	side.add_child(_flood_label)
-	side.add_child(UI.label(Strings.PICK_BUILDING, &"Muted"))
 	var offers: HBoxContainer = HBoxContainer.new()
 	side.add_child(offers)
 	_offer_group = ButtonGroup.new()
@@ -69,13 +70,17 @@ func _ready() -> void:
 	_likes_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_likes_label.custom_minimum_size.x = UI.px(200.0)
 	side.add_child(_likes_label)
-	_preview_label = UI.label(Strings.THEN_TAP)
+	_preview_label = UI.label("")
 	_preview_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_preview_label.accessibility_live = DisplayServer.LIVE_POLITE
 	side.add_child(_preview_label)
 	_place_button = UI.button(Strings.BUILD_HERE, _place, true)
 	_place_button.custom_minimum_size = Vector2(UI.px(120.0), UI.min_touch())
 	side.add_child(_place_button)
+	_coach = UiCoach.new()
+	add_child(_coach)
+	_teaching = not Save.store.is_tutorial_done(GAME_ID)
+	Save.store.set_last_played(GAME_ID, 1 if daily else 0)
 	_refresh()
 
 
@@ -109,6 +114,10 @@ func _place() -> void:
 	Audio.vibrate(20)
 	_selected_offer = -1
 	_preview_cell = Vector2i(-1, -1)
+	if _teaching:
+		_teaching = false
+		Save.store.set_tutorial_done(GAME_ID)
+		Save.write()
 	if game.over:
 		_finish()
 	_refresh()
@@ -141,19 +150,24 @@ func _refresh() -> void:
 
 
 func _update_preview() -> void:
+	_show_preview()
+	_update_coach.call_deferred()
+
+
+func _show_preview() -> void:
 	_board.preview_kind = -1
 	_board.preview_neighbours = []
 	_place_button.disabled = true
 	if _selected_offer < 0 or game.over:
 		_likes_label.text = ""
-		_preview_label.text = Strings.PICK_THEN_TAP
+		_preview_label.text = ""
 		_board.queue_redraw()
 		return
 	var kind: int = game.offers[_selected_offer]
 	_likes_label.text = _likes_text(kind)
 	var p: Dictionary = game.preview(kind, _preview_cell)
 	if not p["valid"]:
-		_preview_label.text = Strings.TAP_EMPTY
+		_preview_label.text = ""
 		_board.queue_redraw()
 		return
 	var points: int = p["points"]
@@ -165,6 +179,44 @@ func _update_preview() -> void:
 	_board.preview_neighbours = p["neighbours"]
 	_place_button.disabled = false
 	_board.queue_redraw()
+
+
+## First run: pick, tap a tile, build. Later, one warning before the first flood.
+func _update_coach() -> void:
+	if _coach == null:
+		return
+	if game.over or _overlay != null:
+		_coach.clear()
+		return
+	if not _teaching:
+		if game.turns_to_flood() == 1 and not bool(Save.store.get_game_value(GAME_ID, "flood_hint_done", false)):
+			_coach.say(Strings.ISLAND_HINT_FLOOD)
+			Save.store.set_game_value(GAME_ID, "flood_hint_done", true)
+		elif game.turns_to_flood() != 1:
+			_coach.clear()
+		return
+	if _selected_offer < 0:
+		_coach.tap(_offer_buttons[0].get_global_rect().get_center(), Strings.ISLAND_HINT_PICK)
+	elif not _place_button.disabled:
+		_coach.tap(_place_button.get_global_rect().get_center(), Strings.ISLAND_HINT_BUILD)
+	else:
+		_coach.tap(_board.cell_center_global(_best_cell(game.offers[_selected_offer])), Strings.ISLAND_HINT_TILE)
+
+
+## Highest-scoring tile that will not flood, used to point the first-run hint.
+func _best_cell(kind: int) -> Vector2i:
+	var best: Vector2i = Vector2i(int(rules.size * 0.5), int(rules.size * 0.5))
+	var best_points: int = -999
+	for y: int in rules.size:
+		for x: int in rules.size:
+			var cell: Vector2i = Vector2i(x, y)
+			if game.ring_of(cell) < rules.flood_rings:
+				continue
+			var p: Dictionary = game.preview(kind, cell)
+			if p["valid"] and int(p["points"]) > best_points:
+				best_points = int(p["points"])
+				best = cell
+	return best
 
 
 func _likes_text(kind: int) -> String:

@@ -21,6 +21,7 @@ static func defaults() -> Dictionary:
 		"unlocks": [],
 		"games": {},
 		"settings": default_settings(),
+		"last_played": {"game": "", "level": -1},
 	}
 
 
@@ -150,3 +151,29 @@ func get_setting(key: String) -> Variant:
 func set_setting(key: String, value: Variant) -> void:
 	var settings: Dictionary = data["settings"]
 	settings[key] = value
+
+
+## The game and level the player last started, for the Continue button.
+func get_last_played() -> Dictionary:
+	var last: Dictionary = data["last_played"]
+	return {"game": str(last.get("game", "")), "level": int(last.get("level", -1))}
+
+
+func set_last_played(game_id: String, level: int) -> void:
+	data["last_played"] = {"game": game_id, "level": level}
+
+
+## First-run hints use the "hints_done" key that version 1 saves already have.
+func is_tutorial_done(game_id: String) -> bool:
+	return bool(get_game_value(game_id, "hints_done", false))
+
+
+func set_tutorial_done(game_id: String, done: bool = true) -> void:
+	set_game_value(game_id, "hints_done", done)
+
+
+## Shows every first-run hint again.
+func reset_tutorials() -> void:
+	var games: Dictionary = data["games"]
+	for game_id: String in games:
+		(games[game_id] as Dictionary).erase("hints_done")

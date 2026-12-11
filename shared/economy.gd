@@ -30,10 +30,13 @@ func spend(amount: int) -> bool:
 	return true
 
 
-## Spends the game's unlock cost and records the unlock. Returns false if coins are short.
+## Spends the game's unlock cost and records the unlock. Returns false if coins
+## are short or the game is not built yet.
 func buy_unlock(game: GameInfo) -> bool:
 	if store.is_unlocked(game.id):
 		return true
+	if not game.available:
+		return false
 	if not spend(game.unlock_cost):
 		return false
 	store.unlock(game.id)

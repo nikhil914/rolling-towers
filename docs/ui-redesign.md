@@ -45,7 +45,7 @@ Found before any change. Status is updated by each phase.
 | A9 | Main menu | Bridge on a Budget and Ant Colony Commander can be bought for 1000 coins and open a "Coming soon" screen | Show them as coming soon with no purchase | 2 |
 | A10 | Main menu | No Continue; no splash | Home with Continue to the last played level | 2 |
 | A11 | Level select | Flat row of cards; locked maps show a disabled "Locked" button (dead button); no current-level marker | Node path map with stars, dimmed locks and a gently pulsing current node | 2 |
-| A12 | Tiny Island menu, TD bottom bars | Always-on rules paragraphs and instruction lines | Teach by doing with one pointing hint at a time on first play | 2 |
+| A12 | Tiny Island menu and play screen, TD bottom bars | Always-on rules paragraphs and instruction lines | Teach by doing with one pointing hint at a time on first play | 2 |
 | A13 | Rolling Towers hints | Text banner instead of pointing at the target | Pointing hand hint | 2 |
 | A14 | Tiny Island board | 88 px cells (about 29 dp) and the board ran off screen on 16:9 | Board fits the screen; drag to aim with a lifted cursor and confirm, so small cells are forgiving | 1, 3 |
 | A15 | Towers | No pick-up, landing or invalid-drop feedback beyond a ring | Piece poses: idle, lift, move lean, land squash, invalid bonk, win hop | 3 |
@@ -68,3 +68,14 @@ Found before any change. Status is updated by each phase.
 ### Phase 1: audit, tokens, theme and fonts
 
 Version 1.1.0. Fixed A1 to A8 for the shell and the HUD chrome, and A14 in part (the board now fits on screen).
+
+### Phase 2: level map, persistence and onboarding
+
+Version 1.2.0. Fixed A9 to A13.
+
+- Home: a Continue card that starts the next map of the last played game (or the first map on a fresh install), the game list, and a one-line "Coming soon" note. Bridge on a Budget and Ant Colony Commander can no longer be bought.
+- Level map: maps sit on a toy track. Done maps show stars, locked maps show a lock and how many more stars they need, the current map is filled and pulses gently (no pulse with reduce motion). Tap a map to see it, tap again or press Play to start.
+- Persistence: the save keeps the last played game and level. New keys are filled in by the existing migration, so the save version stays 1 and old saves load unchanged. First-run hint flags keep the version 1 `hints_done` key.
+- Onboarding: one pointing marker and one short line at a time. Rolling Towers: drag a tower onto a track, slide it, upgrade. Friendly Fire: drag a tower onto a spot, then a line about missed shots while placing. Tiny Island: pick a building, tap the best safe tile, build; and one warning before the first flood. The always-on rule paragraphs and bar hints are gone.
+- Settings: "First-run hints: Show again".
+- Splash: the boot splash uses the light background colour with no image, so start-up blends into Home.

@@ -37,6 +37,11 @@ func _cell_rect(cell: Vector2i) -> Rect2:
 	return Rect2(origin + Vector2(cell) * cell_size, Vector2.ONE * cell_size)
 
 
+## Centre of a cell in global canvas coordinates.
+func cell_center_global(cell: Vector2i) -> Vector2:
+	return get_global_transform() * _cell_rect(cell).get_center()
+
+
 func _gui_input(event: InputEvent) -> void:
 	var mb: InputEventMouseButton = event as InputEventMouseButton
 	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:

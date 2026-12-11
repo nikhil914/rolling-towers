@@ -47,3 +47,23 @@ func test_catalog_has_five_games_with_scenes() -> void:
 	for game: GameInfo in catalog.games:
 		assert_true(ResourceLoader.exists(game.scene_path), game.scene_path)
 	assert_eq(catalog.find("rolling_towers").unlock_cost, 0)
+
+
+func test_unbuilt_game_cannot_be_bought() -> void:
+	var game: GameInfo = GameInfo.new()
+	game.id = "bridge"
+	game.unlock_cost = 100
+	game.available = false
+	economy.add(500)
+	assert_false(economy.buy_unlock(game))
+	assert_false(economy.store.is_unlocked("bridge"))
+	assert_eq(economy.coins(), 500, "no coins spent")
+
+
+func test_catalog_marks_unbuilt_games_and_play_scenes() -> void:
+	var catalog: GameCatalog = GameCatalog.load_default()
+	for game: GameInfo in catalog.games:
+		if game.available:
+			assert_true(ResourceLoader.exists(game.play_path), game.play_path)
+	assert_false(catalog.find("bridge").available)
+	assert_false(catalog.find("ants").available)

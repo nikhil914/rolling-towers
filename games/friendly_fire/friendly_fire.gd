@@ -40,7 +40,8 @@ var _wall_button: Button
 var _select_box: HBoxContainer
 var _upgrade_button: Button
 var _sell_button: Button
-var _bar_hint: Label
+var _coach: UiCoach
+var _teaching: bool = false
 var _debug_label: Label
 var _ghost: TdTowerView
 var _overlay: Control
@@ -90,6 +91,11 @@ func _start(index: int) -> void:
 	game.sim.finished.connect(_on_finished)
 	game.base_damaged.connect(_on_base_damaged)
 	game.tower_stunned.connect(func(_t: FfTower) -> void: Audio.play_sfx("stun"))
+	_teaching = not Save.store.is_tutorial_done(GAME_ID)
+	Save.store.set_last_played(GAME_ID, index)
+	game.sim.wave_started.connect(func(wave: int) -> void:
+		if wave >= 1 and _teaching:
+			_finish_teaching())
 	_build_map()
 	_build_hud()
 	_fit_world()
@@ -238,10 +244,10 @@ func _build_hud() -> void:
 	_wall_button.button_down.connect(_begin_wall)
 	row.add_child(_wall_button)
 	row.add_child(VSeparator.new())
-	_bar_hint = UI.label(Strings.FF_BAR_HINT, &"Muted")
-	_bar_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_bar_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	row.add_child(_bar_hint)
+	var bar_spacer: Control = Control.new()
+	bar_spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bar_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(bar_spacer)
 	_select_box = HBoxContainer.new()
 	_select_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_select_box.alignment = BoxContainer.ALIGNMENT_END
@@ -251,6 +257,9 @@ func _build_hud() -> void:
 	for b: Button in [_upgrade_button, _sell_button]:
 		b.custom_minimum_size = Vector2(UI.px(83.0), UI.min_touch())
 		_select_box.add_child(b)
+
+	_coach = UiCoach.new()
+	_hud.add_child(_coach)
 
 	if OS.is_debug_build():
 		_debug_label = _outlined(UI.label("", &"Caption"))
@@ -306,7 +315,7 @@ func _update_hud() -> void:
 		_buy_buttons[i].disabled = config.towers[i].cost > sim.gold
 	_wall_button.disabled = config.wall_cost > sim.gold
 	_select_box.visible = _selected != null
-	_bar_hint.visible = _selected == null
+	_update_coach()
 	if _selected != null:
 		var cost: int = _selected.next_upgrade_cost()
 		_upgrade_button.text = Strings.UPGRADE % cost if cost >= 0 else Strings.MAX_LEVEL
@@ -428,12 +437,36 @@ func _finish_buy() -> void:
 			Audio.play_sfx("place")
 			Audio.vibrate(20)
 			_selected = tower
+			if _teaching:
+				_finish_teaching()
 	elif _buying_wall and _ghost_point != Vector2.INF:
 		if game.build_wall(_ghost_point) != null:
 			Audio.play_sfx("place")
 			Audio.vibrate(20)
 	_cancel_buy()
 	_apply_time_scale()
+
+
+## First run: point from the bar to a free spot, then explain the fire lines
+## while the first tower is being placed.
+func _update_coach() -> void:
+	if not _teaching or _overlay != null or game.sim.is_over():
+		_coach.clear()
+		return
+	if _is_buying():
+		_coach.say(Strings.FF_HINT_LINES)
+		return
+	var spot: int = game.nearest_free_spot(map_def.spots[0], INF)
+	if spot == -1:
+		_coach.clear()
+		return
+	_coach.drag(_buy_buttons[0].get_global_rect().get_center(), _world.get_global_transform_with_canvas() * map_def.spots[spot], Strings.FF_HINT_BUY)
+
+
+func _finish_teaching() -> void:
+	_teaching = false
+	Save.store.set_tutorial_done(GAME_ID)
+	Save.write()
 
 
 func _cancel_buy() -> void:
