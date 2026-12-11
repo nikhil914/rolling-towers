@@ -18,9 +18,17 @@ func burst(at: Vector2, count: int, tint: Color, speed_dp: float = 120.0, size_d
 	pool.burst(at, maxi(int(count * 0.5), 1) if calm else count, tint, UI.px(UI.motion(speed_dp)), UI.px(size_dp), seconds, direction, spread)
 
 
+var _had_particles: bool = false
+
+
+## Steps and redraws only while particles live, plus one frame to clear them.
 func _process(delta: float) -> void:
-	pool.step(delta / maxf(Engine.time_scale, 0.01))
-	queue_redraw()
+	var live: bool = pool.alive_count() > 0
+	if live:
+		pool.step(delta / maxf(Engine.time_scale, 0.01))
+	if live or _had_particles:
+		queue_redraw()
+	_had_particles = live
 
 
 func _draw() -> void:

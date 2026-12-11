@@ -36,6 +36,8 @@ var _upgrade_button: Button
 var _sell_button: Button
 var _coach: UiCoach
 var _teaching: bool = false
+## Pass "-- --debug-hud" on the command line to show frame and entity counts.
+const DEBUG_HUD_ARG: String = "--debug-hud"
 var _debug_label: Label
 var _ghost: TdTowerView
 var _overlay: Control
@@ -285,7 +287,7 @@ func _build_hud() -> void:
 	_coach = UiCoach.new()
 	_hud.add_child(_coach)
 
-	if OS.is_debug_build():
+	if OS.is_debug_build() and OS.get_cmdline_user_args().has(DEBUG_HUD_ARG):
 		_debug_label = _outlined(UI.label("", &"Caption"))
 		_debug_label.position = Vector2(UI.space(4), UI.min_touch() + UI.space(4) * 2.0)
 		_hud.add_child(_debug_label)

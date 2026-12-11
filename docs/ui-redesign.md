@@ -61,7 +61,7 @@ Found before any change. Status is updated by each phase.
 | A25 | Keyboard | No focus path through menus | Focus order and visible focus rings | 1, 6 |
 | A26 | Island | A run in progress is lost if the app is killed | Deferred: saving a run needs a save format for the island state | Deferred |
 | A27 | TD games | No undo | Not a defect: selling refunds 70% and acts as undo; real-time play has no single step to undo | n/a |
-| A28 | Debug overlay | FPS line on screen | Debug builds only; release builds never show it | n/a |
+| A28 | Debug overlay | FPS line on screen in every debug build | Release builds never show it; debug builds show it only with `-- --debug-hud` | 7 |
 
 ## Phase log
 
@@ -123,3 +123,19 @@ Version 1.6.0. Fixed A22, A23, A24 and A25.
 - Settings: volume sliders apply at once while dragged and write the save on release. New About row with the privacy policy link (opens the browser) and a Credits screen, plus the version.
 - Credits: Godot Engine (MIT, with its licence text and the list of parts it includes), Fredoka and Nunito (OFL, with their copyright lines), and the sounds, music and art made for this game. `Credits` is tested against the font folder and `third_party/LICENSES.md`. The OFL text files are now included in the Android export.
 - Not done: the tower defence games still need a drag to place a tower, so they cannot be played with a screen reader alone. A tap-to-place mode would be a gameplay change and is left for you to decide.
+
+### Phase 7: polish, performance and store assets
+
+Version 1.7.0. Fixed A28.
+
+- Performance: the enemy layer and the particle layer now redraw only while something is on them, plus one frame to clear. Before, both redrew every frame for the whole game. The island board already redrew only while animating.
+- The debug line (frame rate and counts) shows only in debug builds started with `-- --debug-hud`, so test builds on a phone and screenshots stay clean.
+- New launcher icon and store art in the game's style, drawn by `tools/make_store_art.gd`: a toy piece on a wooden track on the felt mat (adaptive icon layers kept inside the safe zone), a 512 px store icon and a 1024x500 feature graphic. This replaces the old placeholder icon script.
+- Store screenshots at 1920x1080 in `docs/store/screenshots/`, and final review screenshots of every screen in light and dark in `docs/ui/screens/`.
+
+## Summary of deferred items
+
+- A26: saving an island run in progress needs a save format for the island state.
+- Following the phone's silent switch needs an Android plugin, which needs approval.
+- The tower defence games need a drag to place a tower, so they cannot be played by screen reader alone. A tap-to-place mode would change how they play.
+- Towers have no faces, so there are no blink or mood states.
