@@ -8,7 +8,6 @@ const BAR_HEIGHT: float = 180.0
 const TAP_SLOP: float = 24.0
 const SHAKE_SECONDS: float = 0.25
 const SHAKE_PIXELS: float = 10.0
-const TowerView: GDScript = preload("res://games/rolling_towers/tower_view.gd")
 
 enum Hint { BUY, DRAG, UPGRADE, DONE }
 
@@ -148,7 +147,7 @@ func _build_map() -> void:
 	_entities = TdEntityView.new()
 	_world.add_child(_entities)
 	_entities.bind(game.sim)
-	_ghost = TowerView.new()
+	_ghost = TdTowerView.new()
 	_ghost.visible = false
 	_world.add_child(_ghost)
 
@@ -266,7 +265,7 @@ func _sync_towers() -> void:
 			follow = PathFollow2D.new()
 			follow.rotates = false
 			follow.loop = false
-			var view: Node2D = TowerView.new()
+			var view: Node2D = TdTowerView.new()
 			view.set("tower", tower)
 			follow.add_child(view)
 			_rail_nodes[tower.rail].add_child(follow)
