@@ -17,6 +17,8 @@ Shared shell in place: menu, settings, save data and coins. Rolling Towers and F
 - [Feasibility study](docs/feasibility-study.md) - market, competition, design and technical feasibility, risks, timeline
 - [Build plan](docs/plan.md) - phases and what each one delivers
 - [Build prompts](docs/ai-build-prompts.md) - milestone-by-milestone prompts for a coding agent
+- [Release checklist](docs/store/release.md) - building the AAB and the Play Console steps
+- [Privacy policy](https://nikhil914.github.io/rolling-towers/privacy/)
 - [CLAUDE.md](CLAUDE.md) - project brief and coding rules for the agent
 
 ## Stack
@@ -31,4 +33,12 @@ Open the folder in Godot 4.6.3 or run from the command line:
 godot --headless --path . --import
 godot --headless -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gexit
 godot --headless --path . --quit-after 600
+```
+
+## Release build
+
+See the [release checklist](docs/store/release.md). With the keystore variables set:
+
+```sh
+tools/build_release.sh
 ```
