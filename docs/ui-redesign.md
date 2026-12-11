@@ -103,3 +103,12 @@ Version 1.4.0. Fixed A16, A17 and A18.
 - Tiny Island end: stars pop in and every building pops in a wave from the centre.
 - The quit prompt is a sheet with large buttons; Back closes it.
 - Hint economy (Tiny Island): a Hint button picks the best offer and safe tile and points at it. The first hint of a run is free; later hints cost coins (`games/island/data/hints.tres`, 10 coins). Coins come only from play. The TD games keep pointing hints only, since a real-time defence has no single right move.
+
+### Phase 5: sound, haptics and particles
+
+Version 1.5.0. Fixed A19, A20 and A21.
+
+- Sound: 18 short effects and a calm 16-second music loop, all synthesized by `tools/make_audio.gd` (layered tones and filtered noise from `SfxSynth`), so they are original and reproducible. Buttons tick; pick-up, land, place, upgrade, sell, kill, leak, base hit, stun, invalid, build, flood, hint, unlock, each result star (rising pitch), win and loss all have a sound. The same sound never restarts within 50 ms and repeats vary pitch slightly. Music and effects follow the two volume sliders.
+- Haptics: named patterns in `shared/feel.tres`: a light tick on pick-up, place and upgrade, a double tick on an invalid drop, a thud on a leak, base hit or flood, and a success pattern on a win. The Vibration setting turns them all off.
+- Particles: one pooled `ParticlePool` per layer, at most 40 particles living at most 1.2 s: puffs on placing, sparks on kills, splashes on a flood, confetti on a win. Reduce motion halves counts and distances.
+- Deferred: following the phone's silent switch. Godot cannot read the ringer mode without a plugin, and plugins need your approval. Media volume still applies.
