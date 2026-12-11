@@ -7,3 +7,5 @@ extends Resource
 @export var speed: float = 100.0
 @export var reward: int = 5
 @export var radius: float = 18.0
+## Damage dealt to a base when this enemy reaches the end of its path.
+@export var base_damage: int = 1

@@ -9,6 +9,7 @@ signal enemy_killed(enemy: TdEnemy)
 signal enemy_leaked(enemy: TdEnemy)
 signal projectile_fired(projectile: TdProjectile)
 signal finished(won: bool)
+signal obstacle_hit(obstacle: TdObstacle, projectile: TdProjectile)
 
 enum State { PLAYING, WON, LOST }
 
@@ -27,6 +28,11 @@ var kills: int = 0
 var time: float = 0.0
 var state: State = State.PLAYING
 var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+## Straight shots that leave this rectangle are removed.
+var bounds: Rect2 = Rect2(-200, -200, 2320, 1300)
+var obstacles: Array[TdObstacle] = []
+## Straight shots that hit something other than an enemy.
+var strays: int = 0
 
 var _enemy_pool: Array[TdEnemy] = []
 var _projectile_pool: Array[TdProjectile] = []
@@ -78,6 +84,13 @@ func add_tower(tower: TdTower) -> void:
 
 func remove_tower(tower: TdTower) -> void:
 	towers.erase(tower)
+
+
+func lose() -> void:
+	if is_over():
+		return
+	state = State.LOST
+	finished.emit(false)
 
 
 func start_next_wave() -> void:
@@ -167,10 +180,21 @@ func _fire_towers(dt: float) -> void:
 		if target == null:
 			continue
 		tower.cooldown = 1.0 / tower.current_fire_rate()
-		_fire(tower, target)
+		fire(tower, target)
 
 
-func _fire(tower: TdTower, target: TdEnemy) -> void:
+## Where a shot from origin at speed should aim to meet the enemy, assuming it keeps its pace.
+func lead_point(origin: Vector2, enemy: TdEnemy, shot_speed: float) -> Vector2:
+	var point: Vector2 = enemy.position
+	var curve: Curve2D = curves[enemy.path_index]
+	for i: int in 2:
+		var t: float = origin.distance_to(point) / shot_speed
+		var ahead: float = minf(enemy.offset + enemy.def.speed * enemy.slow_factor * t, path_lengths[enemy.path_index])
+		point = curve.sample_baked(ahead)
+	return point
+
+
+func fire(tower: TdTower, target: TdEnemy) -> TdProjectile:
 	var p: TdProjectile = _projectile_pool.pop_back() if not _projectile_pool.is_empty() else TdProjectile.new()
 	var def: TdTowerDef = tower.def
 	p.position = tower.position
@@ -182,16 +206,26 @@ func _fire(tower: TdTower, target: TdEnemy) -> void:
 	p.slow_factor = tower.slow_factor()
 	p.slow_seconds = tower.slow_seconds()
 	p.homing = def.shot == TdTowerDef.Shot.HOMING
+	p.linear = def.shot == TdTowerDef.Shot.LINEAR
 	p.color = def.color
 	p.owner = tower
 	p.alive = true
+	if p.linear:
+		var aim: Vector2 = lead_point(tower.position, target, def.projectile_speed) - tower.position
+		var spread: float = deg_to_rad(def.spread_degrees)
+		aim = aim.rotated(rng.randf_range(-spread, spread))
+		p.velocity = aim.normalized() * def.projectile_speed
 	projectiles.append(p)
 	projectile_fired.emit(p)
+	return p
 
 
 func _move_projectiles(dt: float) -> void:
 	for p: TdProjectile in projectiles:
 		if not p.alive:
+			continue
+		if p.linear:
+			_move_linear(p, dt)
 			continue
 		if p.homing and p.target != null and p.target.alive:
 			p.target_point = p.target.position
@@ -201,6 +235,26 @@ func _move_projectiles(dt: float) -> void:
 			_impact(p)
 		else:
 			p.position = p.position.move_toward(p.target_point, travel)
+
+
+func _move_linear(p: TdProjectile, dt: float) -> void:
+	p.position += p.velocity * dt
+	if not bounds.has_point(p.position):
+		p.alive = false
+		return
+	for enemy: TdEnemy in enemies:
+		if enemy.alive and enemy.position.distance_to(p.position) <= enemy.def.radius + p.radius:
+			p.target = enemy
+			_impact(p)
+			return
+	for obstacle: TdObstacle in obstacles:
+		if not obstacle.alive or (obstacle.tower != null and obstacle.tower == p.owner):
+			continue
+		if obstacle.position.distance_to(p.position) <= obstacle.radius + p.radius:
+			p.alive = false
+			strays += 1
+			obstacle_hit.emit(obstacle, p)
+			return
 
 
 func _impact(p: TdProjectile) -> void:
