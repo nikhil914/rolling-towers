@@ -66,25 +66,51 @@ static func migrate(raw: Dictionary) -> Dictionary:
 
 
 func load_file() -> void:
-	if not FileAccess.file_exists(path):
-		data = defaults()
-		return
-	var text: String = FileAccess.get_file_as_string(path)
-	var json: JSON = JSON.new()
-	if json.parse(text) == OK and json.data is Dictionary:
-		data = migrate(json.data)
-	else:
+	# The .tmp file is a finished write that was not renamed yet; .bak is the save before it.
+	for candidate: String in [path, path + ".tmp", path + ".bak"]:
+		var parsed: Variant = _read_json(candidate)
+		if parsed is Dictionary:
+			if candidate != path:
+				push_warning("Save file unreadable, using %s" % candidate)
+			data = migrate(parsed)
+			return
+	if FileAccess.file_exists(path):
 		push_warning("Save file unreadable, starting fresh: %s" % path)
-		data = defaults()
+	data = defaults()
 
 
+static func _read_json(file_path: String) -> Variant:
+	if not FileAccess.file_exists(file_path):
+		return null
+	var json: JSON = JSON.new()
+	if json.parse(FileAccess.get_file_as_string(file_path)) != OK:
+		return null
+	return json.data
+
+
+## Writes to a temp file first and swaps it in, so a crash mid-write never
+## leaves a half-written save behind.
 func save_file() -> bool:
-	var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
+	var tmp_path: String = path + ".tmp"
+	var file: FileAccess = FileAccess.open(tmp_path, FileAccess.WRITE)
 	if file == null:
 		push_error("Cannot write save file: %s" % path)
 		return false
 	file.store_string(JSON.stringify(data, "\t"))
+	var write_error: Error = file.get_error()
 	file.close()
+	if write_error != OK:
+		DirAccess.remove_absolute(tmp_path)
+		push_error("Cannot write save file: %s" % path)
+		return false
+	var backup_path: String = path + ".bak"
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(backup_path):
+			DirAccess.remove_absolute(backup_path)
+		DirAccess.rename_absolute(path, backup_path)
+	if DirAccess.rename_absolute(tmp_path, path) != OK:
+		push_error("Cannot replace save file: %s" % path)
+		return false
 	return true
 
 

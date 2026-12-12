@@ -4,8 +4,15 @@ const TEST_PATH: String = "user://test_save_store.json"
 
 
 func after_each() -> void:
-	if FileAccess.file_exists(TEST_PATH):
-		DirAccess.remove_absolute(TEST_PATH)
+	for file_path: String in [TEST_PATH, TEST_PATH + ".tmp", TEST_PATH + ".bak"]:
+		if FileAccess.file_exists(file_path):
+			DirAccess.remove_absolute(file_path)
+
+
+func _write(file_path: String, text: String) -> void:
+	var file: FileAccess = FileAccess.open(file_path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
 
 
 func test_round_trip_keeps_values() -> void:
@@ -40,6 +47,38 @@ func test_corrupt_file_gives_defaults() -> void:
 	var store: SaveStore = SaveStore.new(TEST_PATH)
 	store.load_file()
 	assert_eq(store.get_coins(), 0)
+	assert_push_warning("Save file unreadable")
+
+
+func test_save_leaves_no_temp_file() -> void:
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	store.set_coins(5)
+	assert_true(store.save_file())
+	store.set_coins(6)
+	assert_true(store.save_file())
+	assert_false(FileAccess.file_exists(TEST_PATH + ".tmp"))
+	assert_true(FileAccess.file_exists(TEST_PATH + ".bak"))
+
+
+func test_corrupt_file_falls_back_to_backup() -> void:
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	store.set_coins(77)
+	store.save_file()
+	store.save_file()
+	_write(TEST_PATH, "{half writ")
+	var loaded: SaveStore = SaveStore.new(TEST_PATH)
+	loaded.load_file()
+	assert_eq(loaded.get_coins(), 77)
+	assert_push_warning("Save file unreadable")
+
+
+func test_finished_temp_file_is_used_when_save_is_missing() -> void:
+	var store: SaveStore = SaveStore.new(TEST_PATH)
+	store.set_coins(31)
+	_write(TEST_PATH + ".tmp", JSON.stringify(store.data))
+	var loaded: SaveStore = SaveStore.new(TEST_PATH)
+	loaded.load_file()
+	assert_eq(loaded.get_coins(), 31)
 	assert_push_warning("Save file unreadable")
 
 
