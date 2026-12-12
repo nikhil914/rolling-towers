@@ -124,7 +124,7 @@ You are building a small, original, offline Android game in Godot 4.6.3 with GDS
 **Rules (`Roster`, `Shop`, `Battle`).**
 
 - Units in `units.tres`: Shieldbearer (tank), Archer (ranged), Ember Mage (splash), Mender (heals lowest ally), Shade (jumps to back row), Pikeman (hits two deep). Each has cost, HP, attack, range, speed.
-- Per round: 10 gold, a shop of 4 random units weighted by round, reroll for 1, sell for full cost of one copy.
+- Per round: 10 gold plus up to 5 carried over, a shop of 4 random units from those unlocked by the round, reroll for 1, sell for what the unit cost (all copies).
 - Field 2 rows x 4 columns plus a bench of 4. Three copies of the same unit and star merge into star 2 (x1.8 stats); three star 2 into star 3.
 - Battle: fixed step, deterministic. Each unit picks the nearest enemy (front row first unless the unit says otherwise), moves its attack timer, and hits. Splash hits neighbours. Battle ends when a side is empty or after a time cap (draw counts as a loss).
 - Enemy warbands are generated from a power budget per round in `rounds.tres` with the run seed.
