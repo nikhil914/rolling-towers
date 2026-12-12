@@ -85,12 +85,12 @@ You are building a small, original, offline Android game in Godot 4.6.3 with GDS
 
 **Rules (`MergeBoard`, `MergeGame`, `OrderBook`).**
 
-- Board 7 x 9 cells. Cells hold an item (chain id, tier) or a crate (generator).
+- Board 7 x 8 cells. Cells hold an item (chain id, tier) or the crate (generator).
 - Chains in `chains.tres`, each with five to six tiers and names, for example Grain: wheat, flour, dough, bun, loaf, layer cake. Also Berry, Dairy, Leaf, Bean.
 - Tapping a crate costs 1 energy and spawns a tier-1 item of one of the crate's chains (weighted, seeded) in the nearest empty cell. No empty cell means no spawn and no energy spent.
 - Drag onto an identical item (same chain and tier, below max) merges into the next tier at the target cell. Drag onto an empty cell moves. Drag onto anything else swaps.
 - Energy: max 30, +1 every 90 s of real time, also while the app is closed (from saved timestamps).
-- Orders: three slots. Each order asks for one or two items with tiers based on player level. Serving removes the items and pays coins and XP. XP fills levels; each level unlocks a new chain crate and raises order tiers.
+- Orders: three slots. Each order asks for one or two items with tiers based on player level. Serving removes the items and pays coins and XP. XP fills levels; levels unlock new chains in the crate and raise order tiers.
 - Coins buy an energy refill (price in `balance.tres`).
 - The whole state is saved after every action.
 
