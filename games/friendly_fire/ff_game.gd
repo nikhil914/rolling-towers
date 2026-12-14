@@ -37,6 +37,14 @@ func spot_taken(spot: int) -> bool:
 	return false
 
 
+func free_spots() -> PackedInt32Array:
+	var out: PackedInt32Array = []
+	for i: int in map.spots.size():
+		if not spot_taken(i):
+			out.append(i)
+	return out
+
+
 ## The free spot nearest point within max_distance, or -1.
 func nearest_free_spot(point: Vector2, max_distance: float) -> int:
 	var best: int = -1

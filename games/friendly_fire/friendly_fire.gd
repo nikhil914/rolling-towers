@@ -55,6 +55,11 @@ var _buying_wall: bool = false
 var _drag_index: int = -1
 var _ghost_point: Vector2 = Vector2.INF
 var _ghost_spot: int = -1
+## A tower or wall picked with a tap on its button, waiting for a tap on the board.
+var _armed_def: TdTowerDef
+var _armed_wall: bool = false
+var _touch_frame: int = -1
+var _access: TdAccessLayer
 var _preview: Array[Dictionary] = []
 var _shake_left: float = 0.0
 var _fx_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -84,6 +89,8 @@ func _start(index: int) -> void:
 	_overlay = null
 	_selected = null
 	_highlight_base = false
+	_armed_def = null
+	_armed_wall = false
 	_cancel_buy()
 	_accumulator = 0.0
 	_shake_left = 0.0
@@ -115,6 +122,9 @@ func _exit_tree() -> void:
 
 
 func handle_back() -> bool:
+	if (_armed_def != null or _armed_wall) and _overlay == null:
+		_disarm()
+		return true
 	if _overlay != null:
 		Router.goto(LEVELS_SCENE)
 	else:
@@ -262,12 +272,14 @@ func _build_hud() -> void:
 		b.add_child(swatch)
 		b.accessibility_description = Strings.BUY_A11Y
 		b.button_down.connect(_begin_buy.bind(def))
+		b.pressed.connect(_arm.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
 	_wall_button = UI.button(Strings.WALL_PRICE % config.wall_cost, func() -> void: pass)
 	_wall_button.custom_minimum_size = Vector2(UI.px(73.0), UI.min_touch())
-	_wall_button.accessibility_description = Strings.BUY_A11Y
+	_wall_button.accessibility_description = Strings.WALL_A11Y
 	_wall_button.button_down.connect(_begin_wall)
+	_wall_button.pressed.connect(_arm_wall)
 	row.add_child(_wall_button)
 	row.add_child(VSeparator.new())
 	var bar_spacer: Control = Control.new()
@@ -283,6 +295,10 @@ func _build_hud() -> void:
 	for b: Button in [_upgrade_button, _sell_button]:
 		b.custom_minimum_size = Vector2(UI.px(83.0), UI.min_touch())
 		_select_box.add_child(b)
+
+	_access = TdAccessLayer.new()
+	_access.chosen.connect(_on_access_chosen)
+	_hud.add_child(_access)
 
 	_coach = UiCoach.new()
 	_hud.add_child(_coach)
@@ -340,7 +356,10 @@ func _update_hud() -> void:
 	_next_button.text = Strings.START_WAVE % ceili(countdown)
 	for i: int in _buy_buttons.size():
 		_buy_buttons[i].disabled = config.towers[i].cost > sim.gold
+		_mark_armed(_buy_buttons[i], config.towers[i] == _armed_def)
 	_wall_button.disabled = config.wall_cost > sim.gold
+	_mark_armed(_wall_button, _armed_wall)
+	_sync_access()
 	_select_box.visible = _selected != null
 	_update_coach()
 	if _selected != null:
@@ -373,6 +392,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
+		_touch_frame = Engine.get_process_frames()
 		if touch.pressed:
 			_on_press(touch.index, touch.position)
 		elif _is_buying() and (touch.index == _drag_index or _drag_index == -1):
@@ -393,6 +413,18 @@ func _on_press(index: int, screen_pos: Vector2) -> void:
 	if _over_hud(screen_pos):
 		return
 	var point: Vector2 = _to_world(screen_pos)
+	if _armed_def != null or _armed_wall:
+		if _armed_wall:
+			_buying_wall = true
+		else:
+			_buy_def = _armed_def
+			_ghost.tower = TdTower.new(_armed_def)
+			_ghost.show_range = true
+		_selected = null
+		_drag_index = index
+		_update_ghost(point)
+		_apply_time_scale()
+		return
 	_selected = game.tower_at(point, UI.dp(self, config.spot_snap_dp))
 
 
@@ -471,12 +503,14 @@ func _finish_buy() -> void:
 			Audio.haptic(&"tick")
 			_puff(tower.position)
 			_selected = tower
+			_disarm()
 			if _teaching:
 				_finish_teaching()
 	elif _buying_wall and _ghost_point != Vector2.INF:
 		if game.build_wall(_ghost_point) != null:
 			Audio.play_sfx("place")
 			Audio.haptic(&"tick")
+			_disarm()
 	elif _ghost.visible:
 		var keep: Array[Node] = _ghost.get_children()
 		_cancel_buy_state()
@@ -494,6 +528,9 @@ func _finish_buy() -> void:
 ## First run: point from the bar to a free spot, then explain the fire lines
 ## while the first tower is being placed.
 func _update_coach() -> void:
+	if (_armed_def != null or _armed_wall) and not _is_buying() and _overlay == null and not game.sim.is_over():
+		_coach.say(Strings.FF_ARMED_LINE % _armed_def.display_name if _armed_def != null else Strings.WALL_ARMED_LINE)
+		return
 	if not _teaching or _overlay != null or game.sim.is_over():
 		_coach.clear()
 		return
@@ -511,6 +548,88 @@ func _finish_teaching() -> void:
 	_teaching = false
 	Save.store.set_tutorial_done(GAME_ID)
 	Save.write()
+
+
+## A tap (or key press, or screen reader action) on a tower or wall button
+## picks it; the next tap on the board places it. A second tap puts it back.
+func _arm(def: TdTowerDef) -> void:
+	var again: bool = _armed_def == def
+	_cancel_buy()
+	_disarm()
+	if again or def.cost > game.sim.gold:
+		return
+	_armed_def = def
+	_after_arm()
+
+
+func _arm_wall() -> void:
+	var again: bool = _armed_wall
+	_cancel_buy()
+	_disarm()
+	if again or config.wall_cost > game.sim.gold:
+		return
+	_armed_wall = true
+	_after_arm()
+
+
+func _after_arm() -> void:
+	_selected = null
+	Audio.play_sfx("pickup")
+	Audio.haptic(&"tick")
+	_apply_time_scale()
+	if Engine.get_process_frames() != _touch_frame:
+		_sync_access()
+		_access.focus_first()
+
+
+func _disarm() -> void:
+	_armed_def = null
+	_armed_wall = false
+
+
+func _mark_armed(b: Button, on: bool) -> void:
+	var look: StringName = &"PrimaryButton" if on else &""
+	if b.theme_type_variation != look:
+		b.theme_type_variation = look
+
+
+## Keyboard and screen reader targets: free spots while a tower is picked,
+## otherwise the towers on the board. Walls are placed by touch only.
+func _sync_access() -> void:
+	if _access == null:
+		return
+	var xform: Transform2D = _world.get_global_transform_with_canvas()
+	var targets: Array[Dictionary] = []
+	if not game.sim.is_over() and _overlay == null:
+		if _armed_def != null:
+			for spot: int in game.free_spots():
+				targets.append({"at": xform * map_def.spots[spot], "name": Strings.FF_SPOT_A11Y % [_armed_def.display_name, spot + 1]})
+		elif not _armed_wall:
+			for tower: FfTower in game.towers:
+				targets.append({"at": xform * tower.position, "name": Strings.FF_TOWER_A11Y % [tower.def.display_name, tower.level + 1, tower.spot + 1]})
+	_access.sync(targets)
+
+
+func _on_access_chosen(index: int) -> void:
+	if _armed_def != null:
+		var spots: PackedInt32Array = game.free_spots()
+		if index >= spots.size():
+			return
+		var tower: FfTower = game.buy(_armed_def, spots[index])
+		if tower == null:
+			return
+		Audio.play_sfx("place")
+		Audio.haptic(&"tick")
+		_puff(tower.position)
+		_disarm()
+		_selected = tower
+		if _teaching:
+			_finish_teaching()
+		_sync_access()
+		_access.focus_index(game.towers.find(tower))
+	elif index < game.towers.size():
+		_selected = game.towers[index]
+		Audio.play_sfx("tap")
 
 
 func _cancel_buy_state() -> void:
@@ -635,6 +754,7 @@ func _set_paused(on: bool) -> void:
 		return
 	paused = on
 	_cancel_buy()
+	_disarm()
 	if on:
 		Engine.time_scale = 1.0
 		_show_overlay(Strings.PAUSED, [], [[Strings.RESUME, _set_paused.bind(false)], [Strings.RETRY, _retry], [Strings.LEVELS, Router.goto.bind(LEVELS_SCENE)]])

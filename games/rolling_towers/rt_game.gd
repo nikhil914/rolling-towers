@@ -49,6 +49,27 @@ func can_place(def: TdTowerDef, rail: int, offset: float) -> bool:
 	return RailRules.has_room(offset, offsets_on_rail(rail), config.min_spacing)
 
 
+## Spots where def could be placed right now, as Vector2(rail, offset), one every
+## min_spacing along each rail. Used for keyboard and screen reader placement.
+func place_spots(def: TdTowerDef) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for rail: int in rails.size():
+		var length: float = rail_length(rail)
+		var count: int = maxi(1, int(length / config.min_spacing) + 1)
+		var step: float = length / maxf(1.0, float(count - 1))
+		for i: int in count:
+			var off: float = step * i
+			if can_place(def, rail, off):
+				out.append(Vector2(rail, off))
+	return out
+
+
+## Moves the tower's goal along its rail by distance (negative goes back),
+## kept on the rail. The tower then slides there at rail speed.
+func nudge(tower: RailTower, distance: float) -> void:
+	tower.target_offset = clampf(tower.target_offset + distance, 0.0, rail_length(tower.rail))
+
+
 func buy(def: TdTowerDef, rail: int, offset: float) -> RailTower:
 	if not can_place(def, rail, offset):
 		return null

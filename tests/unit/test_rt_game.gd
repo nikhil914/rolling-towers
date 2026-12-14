@@ -122,3 +122,33 @@ func test_motor_raises_rail_speed_once() -> void:
 func test_every_tower_has_two_tiers() -> void:
 	for def: TdTowerDef in towers.towers:
 		assert_eq(def.tiers.size(), 2, def.id)
+
+
+func test_place_spots_skip_taken_room() -> void:
+	var game: RtGame = _game()
+	var def: TdTowerDef = towers.find("bolt")
+	var all: Array[Vector2] = game.place_spots(def)
+	assert_gt(all.size(), 1)
+	for spot: Vector2 in all:
+		assert_true(game.can_place(def, int(spot.x), spot.y))
+	game.buy(def, 0, all[0].y)
+	var left: Array[Vector2] = game.place_spots(def)
+	assert_eq(left.size(), all.size() - 1)
+	assert_false(left.has(all[0]))
+
+
+func test_place_spots_empty_without_gold() -> void:
+	var game: RtGame = _game()
+	game.sim.gold = 0
+	assert_eq(game.place_spots(towers.find("bolt")).size(), 0)
+
+
+func test_nudge_moves_goal_and_stays_on_rail() -> void:
+	var game: RtGame = _game()
+	var tower: RailTower = game.buy(towers.find("bolt"), 0, 100.0)
+	game.nudge(tower, 50.0)
+	assert_almost_eq(tower.target_offset, 150.0, 0.01)
+	game.nudge(tower, -1000.0)
+	assert_almost_eq(tower.target_offset, 0.0, 0.01)
+	game.nudge(tower, 10000.0)
+	assert_almost_eq(tower.target_offset, game.rail_length(0), 0.01)

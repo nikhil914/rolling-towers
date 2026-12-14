@@ -57,6 +57,12 @@ var _press_moved: bool = false
 var _selected: RailTower
 var _buy_def: TdTowerDef
 var _buy_point: Vector2 = Vector2.INF
+## A tower picked with a tap on its button, waiting for a tap on the board.
+var _armed: TdTowerDef
+## True while a buy started on the board from an armed tower, not from a drag.
+var _tap_buy: bool = false
+var _touch_frame: int = -1
+var _access: TdAccessLayer
 var _hint: Hint = Hint.DONE
 var _shake_left: float = 0.0
 var _fx_rng: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -90,6 +96,8 @@ func _start(index: int) -> void:
 	_drag_tower = null
 	_selected = null
 	_buy_def = null
+	_armed = null
+	_tap_buy = false
 	_accumulator = 0.0
 	_shake_left = 0.0
 	paused = false
@@ -113,6 +121,9 @@ func _exit_tree() -> void:
 
 
 func handle_back() -> bool:
+	if _armed != null and _overlay == null:
+		_armed = null
+		return true
 	if _overlay != null:
 		Router.goto(LEVELS_SCENE)
 	else:
@@ -218,6 +229,7 @@ func _build_hud() -> void:
 		b.add_child(swatch)
 		b.accessibility_description = Strings.BUY_A11Y
 		b.button_down.connect(_begin_buy.bind(def))
+		b.pressed.connect(_arm.bind(def))
 		row.add_child(b)
 		_buy_buttons.append(b)
 	row.add_child(VSeparator.new())
@@ -235,6 +247,11 @@ func _build_hud() -> void:
 	for b: Button in [_upgrade_button, _motor_button, _sell_button]:
 		b.custom_minimum_size = Vector2(UI.px(83.0), UI.min_touch())
 		_select_box.add_child(b)
+
+	_access = TdAccessLayer.new()
+	_access.chosen.connect(_on_access_chosen)
+	_access.nudged.connect(_on_access_nudged)
+	_hud.add_child(_access)
 
 	_coach = UiCoach.new()
 	_hud.add_child(_coach)
@@ -300,6 +317,10 @@ func _update_hud() -> void:
 	_next_button.text = Strings.START_WAVE % ceili(countdown)
 	for i: int in _buy_buttons.size():
 		_buy_buttons[i].disabled = tower_set.towers[i].cost > sim.gold
+		var look: StringName = &"PrimaryButton" if tower_set.towers[i] == _armed else &""
+		if _buy_buttons[i].theme_type_variation != look:
+			_buy_buttons[i].theme_type_variation = look
+	_sync_access()
 	_select_box.visible = _selected != null
 	if _selected != null:
 		var cost: int = _selected.next_upgrade_cost()
@@ -315,6 +336,9 @@ func _update_hud() -> void:
 
 ## One pointing hint at a time on the first run: buy, slide, upgrade.
 func _update_coach() -> void:
+	if _armed != null and _overlay == null and _buy_def == null:
+		_coach.say(Strings.RT_ARMED_LINE % _armed.display_name)
+		return
 	if _hint == Hint.DONE or _overlay != null or _buy_def != null or _drag_tower != null:
 		_coach.clear()
 		return
@@ -385,6 +409,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		var touch: InputEventScreenTouch = event
+		_touch_frame = Engine.get_process_frames()
 		if touch.pressed:
 			_on_press(touch.index, touch.position)
 		else:
@@ -399,6 +424,17 @@ func _on_press(index: int, screen_pos: Vector2) -> void:
 		_drag_index = index
 		return
 	if _over_hud(screen_pos) or _drag_index != -1:
+		return
+	if _armed != null:
+		_buy_def = _armed
+		_buy_point = Vector2.INF
+		_tap_buy = true
+		_drag_index = index
+		_press_point = screen_pos
+		_ghost.set("tower", RailTower.new(_armed, 0, 0.0, 0.0, 1.0))
+		_ghost.set("show_range", true)
+		_update_ghost(_to_world(screen_pos))
+		_apply_time_scale()
 		return
 	var point: Vector2 = _to_world(screen_pos)
 	_drag_index = index
@@ -420,7 +456,7 @@ func _on_drag(index: int, screen_pos: Vector2) -> void:
 		return
 	if screen_pos.distance_to(_press_point) > TAP_SLOP:
 		_press_moved = true
-	var point: Vector2 = _lifted(_to_world(screen_pos))
+	var point: Vector2 = _to_world(screen_pos) if _tap_buy else _lifted(_to_world(screen_pos))
 	if _buy_def != null:
 		_update_ghost(point)
 	elif _drag_tower != null and _press_moved:
@@ -484,12 +520,87 @@ func _finish_buy() -> void:
 			Audio.haptic(&"tick")
 			_puff(game.rails[tower.rail].sample_baked(tower.offset))
 			_selected = tower
+			_armed = null
 			_advance_hint(Hint.BUY)
 		_ghost.visible = false
 	elif _ghost.visible:
 		_reject_ghost()
 	_buy_def = null
 	_buy_point = Vector2.INF
+	_tap_buy = false
+
+
+## A tap (or key press, or screen reader action) on a tower button picks that
+## tower; the next tap on the board places it. A second tap puts it back.
+func _arm(def: TdTowerDef) -> void:
+	_buy_def = null
+	_buy_point = Vector2.INF
+	_tap_buy = false
+	if _armed == def or def.cost > game.sim.gold:
+		_armed = null
+		_apply_time_scale()
+		return
+	_armed = def
+	_selected = null
+	_ghost.visible = false
+	Audio.play_sfx("pickup")
+	Audio.haptic(&"tick")
+	_apply_time_scale()
+	if Engine.get_process_frames() != _touch_frame:
+		_sync_access()
+		_access.focus_first()
+
+
+## Keyboard and screen reader targets: free spots while a tower is picked,
+## otherwise the towers on the board.
+func _sync_access() -> void:
+	if _access == null:
+		return
+	var xform: Transform2D = _world.get_global_transform_with_canvas()
+	var targets: Array[Dictionary] = []
+	if game.sim.is_over() or _overlay != null:
+		_access.sync(targets)
+		return
+	if _armed != null:
+		var per_rail: Dictionary = {}
+		for spot: Vector2 in game.place_spots(_armed):
+			var rail: int = int(spot.x)
+			per_rail[rail] = int(per_rail.get(rail, 0)) + 1
+			targets.append({"at": xform * game.rails[rail].sample_baked(spot.y), "name": Strings.RT_SPOT_A11Y % [_armed.display_name, rail + 1, per_rail[rail]]})
+	else:
+		for tower: RailTower in game.towers:
+			targets.append({"at": xform * tower.position, "name": Strings.RT_TOWER_A11Y % [tower.def.display_name, tower.level + 1, tower.rail + 1], "slides": true})
+	_access.sync(targets)
+
+
+func _on_access_chosen(index: int) -> void:
+	if _armed != null:
+		var spots: Array[Vector2] = game.place_spots(_armed)
+		if index >= spots.size():
+			return
+		var tower: RailTower = game.buy(_armed, int(spots[index].x), spots[index].y)
+		if tower == null:
+			return
+		Audio.play_sfx("place")
+		Audio.haptic(&"tick")
+		_puff(game.rails[tower.rail].sample_baked(tower.offset))
+		_armed = null
+		_selected = tower
+		_advance_hint(Hint.BUY)
+		_sync_access()
+		_access.focus_index(game.towers.find(tower))
+	elif index < game.towers.size():
+		_selected = game.towers[index]
+		Audio.play_sfx("tap")
+
+
+func _on_access_nudged(index: int, direction: int) -> void:
+	if _armed != null or index >= game.towers.size():
+		return
+	var tower: RailTower = game.towers[index]
+	_selected = tower
+	game.nudge(tower, direction * tower_set.min_spacing * 0.5)
+	_advance_hint(Hint.DRAG)
 
 
 
@@ -601,6 +712,8 @@ func _set_paused(on: bool) -> void:
 		_drag_tower = null
 	_drag_index = -1
 	_buy_def = null
+	_armed = null
+	_tap_buy = false
 	_ghost.visible = false
 	if on:
 		Engine.time_scale = 1.0
