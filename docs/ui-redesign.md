@@ -1,6 +1,6 @@
 # UI redesign
 
-The app's UI is being redesigned in seven phases, one pull request each. This file records the design choices, the audit and what each phase fixed.
+The app's UI was redesigned in seven phases, one pull request each, then given a second pass on what those phases left open. This file records the design choices, the audit and what each phase fixed.
 
 ## Choices
 
@@ -59,7 +59,7 @@ Found before any change. Status is updated by each phase.
 | A23 | Settings | No colour-blind option, tutorial reset, privacy policy link or credits | Added | 6 |
 | A24 | Settings | Volume sliders write the save file on every drag step | Write on release | 6 |
 | A25 | Keyboard | No focus path through menus | Focus order and visible focus rings | 1, 6 |
-| A26 | Island | A run in progress is lost if the app is killed | Deferred: saving a run needs a save format for the island state | Deferred |
+| A26 | Island | A run in progress is lost if the app is killed | Run saved after every move and picked up again (second pass, B4) | 8 |
 | A27 | TD games | No undo | Not a defect: selling refunds 70% and acts as undo; real-time play has no single step to undo | n/a |
 | A28 | Debug overlay | FPS line on screen in every debug build | Release builds never show it; debug builds show it only with `-- --debug-hud` | 7 |
 
@@ -133,9 +133,31 @@ Version 1.7.0. Fixed A28.
 - New launcher icon and store art in the game's style, drawn by `tools/make_store_art.gd`: a toy piece on a wooden track on the felt mat (adaptive icon layers kept inside the safe zone), a 512 px store icon and a 1024x500 feature graphic. This replaces the old placeholder icon script.
 - Store screenshots at 1920x1080 in `docs/store/screenshots/`, and final review screenshots of every screen in light and dark in `docs/ui/screens/`.
 
+## Second pass
+
+A fresh audit against the same template after phase 7, looking for what the seven phases left open.
+
+| Id | Where | Problem | Fix |
+| --- | --- | --- | --- |
+| B1 | TD tower bars | A tap on a tower button did nothing; a tower could only be placed by dragging it from the bar | Tap a tower button to pick it (the button fills in and one line says what to do), then tap the board to place it. A second tap on the button, or Back, puts it down. Dragging still works |
+| B2 | TD boards | No screen reader or keyboard way to place, pick or slide a tower (left open in phase 6) | `TdAccessLayer`: invisible, focusable buttons over the board. While a tower is picked they are its free spots ("Place Bolt on track 2, spot 3"); otherwise they are the towers ("Bolt, level 2, on track 1"). Activating a tower selects it for Upgrade and Sell; left and right slide a Rolling Towers tower along its track. Touch passes straight through them |
+| B3 | TD tower bars | A tower button pressed from a keyboard started a drag that never ended, so the next tap on the board did nothing | The key press now picks the tower like a tap |
+| B4 | Tiny Island | A run in progress was lost if the app was closed (A26) | The run is saved after every move and hint. Home's Continue card and a new Continue card on the island menu pick it up; an older day's daily run is dropped. Saved as a game value, so the save stays version 1 |
+| B5 | Tiny Island menu | Nothing showed that a run was waiting | Continue card with the turn and score, and Home's Continue line shows them too. One line under the cards says that starting a new island replaces it |
+| B6 | Silent switch | Still not followed | Deferred: needs an Android plugin, which needs approval |
+| B7 | Towers | No faces, so no blink or mood | Not a defect for toy pieces; left as is |
+
+Walls in Friendly Fire can be tapped into place but still have no keyboard spot list, since a wall can go anywhere off the path.
+
+### Phase 8: second pass
+
+Version 1.8.0. Fixed B1 to B5 and A26.
+
+- `RtGame.place_spots` and `RtGame.nudge`, `FfGame.free_spots`, `IslandGame.to_dict` and `from_dict`, and `IslandRunSave` are pure and tested. `tests/unit/test_tap_place.gd` drives both play screens through a tap-to-place and a keyboard placement.
+- New screenshots in `docs/ui/screens/`: a picked tower in both defence games, and the island menu and Home with a run in progress, in light and dark. `tools/screenshots.gd` has `@armed` and `@resume` stages for them.
+
 ## Summary of deferred items
 
-- A26: saving an island run in progress needs a save format for the island state.
 - Following the phone's silent switch needs an Android plugin, which needs approval.
-- The tower defence games need a drag to place a tower, so they cannot be played by screen reader alone. A tap-to-place mode would change how they play.
+- Friendly Fire walls have no keyboard spot list.
 - Towers have no faces, so there are no blink or mood states.
