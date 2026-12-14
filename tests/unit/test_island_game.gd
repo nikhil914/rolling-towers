@@ -142,3 +142,35 @@ func test_six_buildings_and_star_thresholds() -> void:
 	assert_eq(rules.stars_for(0), 0)
 	assert_eq(rules.stars_for(rules.star_scores[0]), 1)
 	assert_eq(rules.stars_for(rules.star_scores[2]), 3)
+
+
+func test_saved_run_restores_and_plays_on_the_same() -> void:
+	var game: IslandGame = IslandGame.new(rules, 12345)
+	for i: int in 7:
+		var empty: int = game.cells.find(IslandGame.EMPTY)
+		game.place(i % 3, Vector2i(empty % rules.size, empty / rules.size))
+	var data: Dictionary = JSON.parse_string(JSON.stringify(game.to_dict()))
+	var back: IslandGame = IslandGame.from_dict(rules, data)
+	assert_not_null(back)
+	assert_eq(back.cells, game.cells)
+	assert_eq(back.offers, game.offers)
+	assert_eq(back.turn, game.turn)
+	assert_eq(back.floods_done, game.floods_done)
+	assert_eq(back.score(), game.score())
+	for i: int in 5:
+		var empty: int = game.cells.find(IslandGame.EMPTY)
+		var cell: Vector2i = Vector2i(empty % rules.size, empty / rules.size)
+		game.place(0, cell)
+		back.place(0, cell)
+		assert_eq(back.offers, game.offers)
+
+
+func test_saved_run_rejects_wrong_size_or_kinds() -> void:
+	var data: Dictionary = IslandGame.new(rules, 1).to_dict()
+	var wrong_size: Dictionary = data.duplicate(true)
+	wrong_size["size"] = rules.size + 1
+	assert_null(IslandGame.from_dict(rules, wrong_size))
+	var bad_kind: Dictionary = data.duplicate(true)
+	(bad_kind["cells"] as Array)[0] = rules.buildings.size()
+	assert_null(IslandGame.from_dict(rules, bad_kind))
+	assert_null(IslandGame.from_dict(rules, {}))

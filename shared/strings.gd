@@ -111,6 +111,10 @@ const FF_LOST_OWN_FIRE: String = "Your own missed shots did %d of the %d damage.
 
 # Tiny Island Builder
 const FREE_PLAY: String = "Free play"
+const ISLAND_RESUME: String = "Island in progress"
+const ISLAND_RESUME_TEXT: String = "Turn %d, score %d. Pick up where you left off."
+const ISLAND_TURN_LINE: String = "%s, turn %d, score %d"
+const ISLAND_NEW_NOTE: String = "Starting a new island replaces the one in progress."
 const FREE_PLAY_TEXT: String = "A new island every time."
 const DAILY_ISLAND: String = "Daily island"
 const DAILY_TEXT: String = "Same offers for everyone today."
@@ -144,7 +148,15 @@ const CELL_A11Y: String = "Row %d, column %d, %s"
 const CELL_WATER: String = "water"
 const CELL_EMPTY: String = "empty land"
 const CELL_DOOMED: String = ", floods soon"
-const BUY_A11Y: String = "Drag onto the board to place it."
+const BUY_A11Y: String = "Tap, then pick a spot on the board, or drag it there. Tap again to cancel."
+const RT_ARMED_LINE: String = "Tap a track to place %s"
+const FF_ARMED_LINE: String = "Tap a free spot to place %s"
+const WALL_ARMED_LINE: String = "Tap the board to place a wall"
+const RT_SPOT_A11Y: String = "Place %s on track %d, spot %d"
+const RT_TOWER_A11Y: String = "%s, level %d, on track %d. Left and right slide it"
+const FF_SPOT_A11Y: String = "Place %s on spot %d"
+const FF_TOWER_A11Y: String = "%s, level %d, on spot %d"
+const WALL_A11Y: String = "Tap, then tap the board where the wall should go, or drag it there. Tap again to cancel."
 
 
 ## "+3" or "-2".

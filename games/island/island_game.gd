@@ -35,6 +35,48 @@ static func daily_seed(date: Dictionary) -> int:
 	return int(date["year"]) * 10000 + int(date["month"]) * 100 + int(date["day"])
 
 
+## The whole run state, for saving a run in progress. The random state is a
+## string because JSON numbers cannot hold every 64-bit value.
+func to_dict() -> Dictionary:
+	return {
+		"size": rules.size,
+		"cells": Array(cells),
+		"turn": turn,
+		"floods_done": floods_done,
+		"offers": Array(offers),
+		"over": over,
+		"rng_seed": str(rng.seed),
+		"rng_state": str(rng.state),
+	}
+
+
+## A game restored from to_dict(), or null if the data does not fit these rules.
+static func from_dict(island_rules: IslandRules, data: Dictionary) -> IslandGame:
+	if int(data.get("size", -1)) != island_rules.size:
+		return null
+	var raw_cells: Array = data.get("cells", []) as Array
+	if raw_cells.size() != island_rules.size * island_rules.size:
+		return null
+	var kinds: int = island_rules.buildings.size()
+	var game: IslandGame = IslandGame.new(island_rules, 0)
+	for i: int in raw_cells.size():
+		var v: int = int(raw_cells[i])
+		if v < WATER or v >= kinds:
+			return null
+		game.cells[i] = v
+	game.offers.clear()
+	for v: Variant in data.get("offers", []) as Array:
+		if int(v) < 0 or int(v) >= kinds:
+			return null
+		game.offers.append(int(v))
+	game.turn = int(data.get("turn", 0))
+	game.floods_done = int(data.get("floods_done", 0))
+	game.over = bool(data.get("over", false))
+	game.rng.seed = String(data.get("rng_seed", "0")).to_int()
+	game.rng.state = String(data.get("rng_state", "0")).to_int()
+	return game
+
+
 func ring_of(cell: Vector2i) -> int:
 	var n: int = rules.size - 1
 	return mini(mini(cell.x, cell.y), mini(n - cell.x, n - cell.y))

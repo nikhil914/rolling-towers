@@ -30,9 +30,20 @@ var _teaching: bool = false
 
 
 func _ready() -> void:
-	daily = IslandSession.daily
-	_seed = IslandGame.daily_seed(Time.get_date_dict_from_system()) if daily else int(Time.get_unix_time_from_system())
-	game = IslandGame.new(rules, _seed)
+	var today: int = IslandGame.daily_seed(Time.get_date_dict_from_system())
+	var saved: Dictionary = IslandRunSave.load_run(Save.store, rules, today) if IslandSession.resume else {}
+	IslandSession.resume = false
+	if not saved.is_empty() and bool(saved["daily"]) != IslandSession.daily:
+		saved = {}
+	if saved.is_empty():
+		daily = IslandSession.daily
+		_seed = today if daily else int(Time.get_unix_time_from_system())
+		game = IslandGame.new(rules, _seed)
+	else:
+		daily = saved["daily"]
+		_seed = saved["seed"]
+		_hints_used = saved["hints_used"]
+		game = saved["game"]
 	var info: GameInfo = GameCatalog.load_default().find(GAME_ID)
 	var column: VBoxContainer = UI.screen(self, info.motif, info.accent)
 	var header: HBoxContainer = UI.header(column, Strings.DAILY_ISLAND if daily else info.title, func() -> void: Router.goto(MENU_SCENE))
@@ -156,7 +167,8 @@ func _place() -> void:
 	if _teaching:
 		_teaching = false
 		Save.store.set_tutorial_done(GAME_ID)
-		Save.write()
+	IslandRunSave.store(Save.store, game, daily, _seed, _hints_used)
+	Save.write()
 	if game.over:
 		_finish()
 	_refresh()
@@ -181,6 +193,7 @@ func _use_hint() -> void:
 	if cost > 0 and not Economy.spend(cost):
 		return
 	_hints_used += 1
+	IslandRunSave.store(Save.store, game, daily, _seed, _hints_used)
 	Save.write()
 	var offer: int = move["offer"]
 	_offer_buttons[offer].button_pressed = true

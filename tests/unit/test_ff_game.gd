@@ -163,3 +163,10 @@ func test_levels_are_valid() -> void:
 		assert_eq(level.waves.validate().size(), 0, level.map.id)
 		assert_eq(level.waves.waves.size(), 10)
 		assert_gt(level.map.spots.size(), 0)
+
+
+func test_free_spots_lists_empty_spots() -> void:
+	var game: FfGame = _game()
+	assert_eq(Array(game.free_spots()), [0, 1, 2])
+	game.buy(config.find("blaster"), 1)
+	assert_eq(Array(game.free_spots()), [0, 2])

@@ -3,6 +3,7 @@ extends Control
 
 const LEVELS_PATH: String = "res://games/%s/data/levels.tres"
 const ISLAND_ID: String = "island"
+const ISLAND_RULES: IslandRules = preload("res://games/island/data/rules.tres")
 const FIRST_GAME: String = "rolling_towers"
 
 var _catalog: GameCatalog
@@ -120,6 +121,10 @@ func _build_continue() -> void:
 		detail = Strings.MAP_LINE % [level + 1, list.levels[level].map.display_name]
 	else:
 		detail = Strings.DAILY_ISLAND if level == 1 else Strings.FREE_PLAY
+		var saved: Dictionary = IslandRunSave.load_run(Save.store, ISLAND_RULES, IslandGame.daily_seed(Time.get_date_dict_from_system()))
+		if not saved.is_empty() and bool(saved["daily"]) == (level == 1):
+			var run: IslandGame = saved["game"]
+			detail = Strings.ISLAND_TURN_LINE % [detail, run.turn, run.score()]
 	_continue_box.add_child(UI.label(detail, &"Muted"))
 	var play: Button = UI.button(Strings.PLAY, _launch.bind(game, level), true)
 	play.accessibility_name = "%s %s, %s" % [Strings.PLAY, game.title, detail]
@@ -130,6 +135,7 @@ func _build_continue() -> void:
 func _launch(game: GameInfo, level: int) -> void:
 	if game.id == ISLAND_ID:
 		IslandSession.daily = level == 1
+		IslandSession.resume = true
 	else:
 		LevelSession.index = level
 	Router.goto(game.play_path)

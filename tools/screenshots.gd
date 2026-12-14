@@ -38,10 +38,12 @@ func _run() -> void:
 		(save.get("store") as SaveStore).set_tutorial_done("rolling_towers", stage != "")
 		(save.get("store") as SaveStore).set_tutorial_done("friendly_fire", stage != "")
 		(save.get("store") as SaveStore).set_tutorial_done("island", stage != "")
+		if stage == "resume":
+			_seed_island_run(save.get("store") as SaveStore)
 		change_scene_to_file(path)
 		for i: int in 3:
 			await process_frame
-		if stage != "":
+		if stage != "" and stage != "resume":
 			await _stage(current_scene, stage)
 		for i: int in SETTLE_FRAMES:
 			await process_frame
@@ -91,11 +93,34 @@ func _stage(scene: Node, stage: String) -> void:
 			scene.call("_on_finished", true)
 		else:
 			scene.call("_finish")
+	elif stage == "armed":
+		var defs: Array = (game.get("config") as Object).get("towers")
+		scene.set("_touch_frame", Engine.get_process_frames())
+		scene.call("_arm", defs[1])
 	elif stage == "lose":
 		var report: TdLossReport = scene.get("_report")
 		report.record_leak(0, 9)
 		(game.get("sim") as TdSim).lose()
 	await process_frame
+
+
+## A Tiny Island run six turns in, saved as if the app had been closed.
+func _seed_island_run(store: SaveStore) -> void:
+	var rules: IslandRules = load("res://games/island/data/rules.tres")
+	var island: IslandGame = IslandGame.new(rules, 7)
+	for turn: int in 6:
+		var best: Vector2i = Vector2i(4, 4)
+		var best_points: int = -999
+		for y: int in rules.size:
+			for x: int in rules.size:
+				var p: Dictionary = island.preview(island.offers[0], Vector2i(x, y))
+				if p["valid"] and island.ring_of(Vector2i(x, y)) >= 1 and int(p["points"]) > best_points:
+					best_points = int(p["points"])
+					best = Vector2i(x, y)
+		island.place(0, best)
+	IslandRunSave.store(store, island, false, 7, 0)
+	store.unlock("island")
+	store.set_last_played("island", 0)
 
 
 func _run_sim(game: Object, seconds: float) -> void:
