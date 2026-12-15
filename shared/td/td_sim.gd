@@ -38,6 +38,8 @@ var _enemy_pool: Array[TdEnemy] = []
 var _projectile_pool: Array[TdProjectile] = []
 var _spawns: Array[TdWaveRunner.Spawn] = []
 var _warnings: Array[TdWaveRunner.Warning] = []
+## Enemies that died this step and split, spawned once the step's hits are done.
+var _splits: Array[TdEnemy] = []
 
 
 func _init(waves: TdWaveSet, paths: Array[PackedVector2Array], seed_value: int = 1) -> void:
@@ -114,6 +116,7 @@ func step(dt: float) -> void:
 		return
 	_fire_towers(dt)
 	_move_projectiles(dt)
+	_spawn_splits()
 	_collect_dead()
 	if runner.all_spawned() and enemies.is_empty():
 		runner.wave_cleared(time)
@@ -125,7 +128,7 @@ func step(dt: float) -> void:
 func damage_enemy(enemy: TdEnemy, amount: float, slow_factor: float, slow_seconds: float) -> void:
 	if not enemy.alive:
 		return
-	enemy.hp -= amount
+	enemy.hp -= enemy.def.damage_after_armor(amount)
 	enemy.flash = 0.1
 	if slow_factor < 1.0 and slow_seconds > 0.0:
 		enemy.slow_factor = minf(enemy.slow_factor, slow_factor)
@@ -134,6 +137,8 @@ func damage_enemy(enemy: TdEnemy, amount: float, slow_factor: float, slow_second
 		enemy.alive = false
 		gold += enemy.def.reward
 		kills += 1
+		if enemy.def.split_into != "":
+			_splits.append(enemy)
 		enemy_killed.emit(enemy)
 
 
@@ -145,11 +150,23 @@ func _spawn(def: TdEnemyDef, path_index: int, hp_scale: float) -> TdEnemy:
 	return enemy
 
 
+func _spawn_splits() -> void:
+	for parent: TdEnemy in _splits:
+		var child_def: TdEnemyDef = wave_set.find_enemy(parent.def.split_into)
+		for i: int in parent.def.split_count:
+			var child: TdEnemy = _spawn(child_def, parent.path_index, parent.hp_scale)
+			child.offset = maxf(parent.offset - parent.def.split_gap * i, 0.0)
+			child.position = curves[parent.path_index].sample_baked(child.offset)
+	_splits.clear()
+
+
 func _move_enemies(dt: float) -> void:
 	for enemy: TdEnemy in enemies:
 		if not enemy.alive:
 			continue
 		enemy.flash = maxf(enemy.flash - dt, 0.0)
+		if enemy.def.regen > 0.0:
+			enemy.hp = minf(enemy.hp + enemy.def.regen * enemy.hp_scale * dt, enemy.max_hp)
 		if enemy.slow_left > 0.0:
 			enemy.slow_left -= dt
 			if enemy.slow_left <= 0.0:
