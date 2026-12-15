@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_rcxtd"]
+
+[resource]
+script = ExtResource("1_rcxtd")
+id = "switchback"
+display_name = "Switchback"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 200, 1600, 200, 1600, 480, 300, 480, 300, 760, 1980, 760)])
+rails = Array[PackedVector2Array]([PackedVector2Array(200, 340, 1450, 340), PackedVector2Array(450, 620, 1450, 620), PackedVector2Array(1760, 300, 1760, 640)])
+spots = PackedVector2Array()

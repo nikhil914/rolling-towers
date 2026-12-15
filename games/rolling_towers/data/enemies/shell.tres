@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TdEnemyDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_aik6i"]
+
+[resource]
+script = ExtResource("1_aik6i")
+id = "shell"
+color = Color(0.5647059, 0.6431373, 0.68235296, 1)
+hp = 70.0
+speed = 80.0
+reward = 10
+radius = 24.0
+armor = 8.0

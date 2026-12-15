@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_w7ebl"]
+
+[resource]
+script = ExtResource("1_w7ebl")
+id = "split"
+display_name = "Split Valley"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 450, 500, 450, 500, 220, 1400, 220, 1400, 450, 1980, 450), PackedVector2Array(-60, 450, 500, 450, 500, 680, 1400, 680, 1400, 450, 1980, 450)])
+rails = Array[PackedVector2Array]([PackedVector2Array(650, 450, 1250, 450), PackedVector2Array(150, 300, 400, 300), PackedVector2Array(1550, 300, 1800, 300), PackedVector2Array(650, 820, 1250, 820)])
+spots = PackedVector2Array()

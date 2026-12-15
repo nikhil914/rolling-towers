@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_ytl1r"]
+
+[resource]
+script = ExtResource("1_ytl1r")
+id = "horseshoe_flip"
+display_name = "Horseshoe"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 790, 1650, 790, 1650, 390, -60, 390)])
+rails = Array[PackedVector2Array]([PackedVector2Array(250, 590, 1450, 590), PackedVector2Array(1800, 750, 1800, 430), PackedVector2Array(300, 230, 1400, 230)])
+spots = PackedVector2Array()

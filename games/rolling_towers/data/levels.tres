@@ -1,31 +1,756 @@
 [gd_resource type="Resource" script_class="TdLevelList" format=3]
 
-[ext_resource type="Script" path="res://shared/td/td_level.gd" id="1_84lqu"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/map_01.tres" id="2_nutwa"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/waves_01.tres" id="3_gj2b5"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/map_02.tres" id="4_5lx7r"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/waves_02.tres" id="5_x0ta7"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/map_03.tres" id="6_k3fxa"]
-[ext_resource type="Resource" path="res://games/rolling_towers/data/waves_03.tres" id="7_ruapo"]
-[ext_resource type="Script" path="res://shared/td/td_level_list.gd" id="8_db4pp"]
+[ext_resource type="Script" path="res://shared/td/td_level.gd" id="1_wi2xn"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_04.tres" id="2_jglqy"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_01.tres" id="3_r4hgu"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_05.tres" id="4_4fg1s"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_04_flip.tres" id="5_7kw8r"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_01_flip.tres" id="6_7dib3"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_06.tres" id="7_reubn"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_02.tres" id="8_xitbj"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_03.tres" id="9_2clk3"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_06_flip.tres" id="10_84ecx"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_11_flip.tres" id="11_tp26u"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_02_flip.tres" id="12_o8tn5"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_03_flip.tres" id="13_jla0o"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_07.tres" id="14_u7tgx"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_08.tres" id="15_dbkn8"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_07_flip.tres" id="16_hf70p"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_08_flip.tres" id="17_lik0s"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_05_flip.tres" id="18_ymoaj"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_10.tres" id="19_7y1yw"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_10_flip.tres" id="20_7n86i"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_11.tres" id="21_xttjx"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_09.tres" id="22_0de5w"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/map_09_flip.tres" id="23_tyhpf"]
+[ext_resource type="Script" path="res://shared/td/td_level_list.gd" id="24_vgk6g"]
 
-[sub_resource type="Resource" id="Resource_7amdk"]
-script = ExtResource("1_84lqu")
-map = ExtResource("2_nutwa")
-waves = ExtResource("3_gj2b5")
+[sub_resource type="Resource" id="Resource_dpg67"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("2_jglqy")
+waves_path = "res://games/rolling_towers/data/levels/rt_001.tres"
+id = "rt_001"
+towers = PackedStringArray("bolt")
 
-[sub_resource type="Resource" id="Resource_xjluv"]
-script = ExtResource("1_84lqu")
-map = ExtResource("4_5lx7r")
-waves = ExtResource("5_x0ta7")
-stars_to_unlock = 2
+[sub_resource type="Resource" id="Resource_pifca"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("3_r4hgu")
+waves_path = "res://games/rolling_towers/data/levels/rt_002.tres"
+id = "rt_002"
+note = "New enemy: Runners are fast but fragile."
+towers = PackedStringArray("bolt")
 
-[sub_resource type="Resource" id="Resource_5ymda"]
-script = ExtResource("1_84lqu")
-map = ExtResource("6_k3fxa")
-waves = ExtResource("7_ruapo")
-stars_to_unlock = 5
+[sub_resource type="Resource" id="Resource_cxaas"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_003.tres"
+id = "rt_003"
+note = "New tower: Frost slows everything it hits."
+towers = PackedStringArray("bolt", "frost")
+
+[sub_resource type="Resource" id="Resource_3n4dd"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("5_7kw8r")
+waves_path = "res://games/rolling_towers/data/levels/rt_004.tres"
+id = "rt_004"
+note = "New enemy: Brutes are slow and tough."
+towers = PackedStringArray("bolt", "frost")
+
+[sub_resource type="Resource" id="Resource_4t0sb"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("6_7dib3")
+waves_path = "res://games/rolling_towers/data/levels/rt_005.tres"
+id = "rt_005"
+note = "New tower: Mortar splashes whole groups."
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_val4s"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("3_r4hgu")
+waves_path = "res://games/rolling_towers/data/waves_01.tres"
+id = "meadow"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_84fgh"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("2_jglqy")
+waves_path = "res://games/rolling_towers/data/levels/rt_007.tres"
+id = "rt_007"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_6g2fm"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("3_r4hgu")
+waves_path = "res://games/rolling_towers/data/levels/rt_008.tres"
+id = "rt_008"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_aqsmv"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_009.tres"
+id = "rt_009"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_1itm8"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("5_7kw8r")
+waves_path = "res://games/rolling_towers/data/levels/rt_010.tres"
+id = "rt_010"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_r2g80"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_011.tres"
+stars_to_unlock = 18
+id = "rt_011"
+note = "Two entrances. The arrows show where the next group comes in."
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_2fxiw"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("8_xitbj")
+waves_path = "res://games/rolling_towers/data/waves_02.tres"
+id = "twin_gates"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_g3gbm"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("8_xitbj")
+waves_path = "res://games/rolling_towers/data/levels/rt_013.tres"
+id = "rt_013"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_vcfxf"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/levels/rt_014.tres"
+id = "rt_014"
+note = "New enemy: Swarms come in big packs. Mortar splash clears them."
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_xbikv"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("10_84ecx")
+waves_path = "res://games/rolling_towers/data/levels/rt_015.tres"
+id = "rt_015"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_q8xwr"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("11_tp26u")
+waves_path = "res://games/rolling_towers/data/levels/rt_016.tres"
+id = "rt_016"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_pevp6"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("12_o8tn5")
+waves_path = "res://games/rolling_towers/data/levels/rt_017.tres"
+id = "rt_017"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_oaghn"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("13_jla0o")
+waves_path = "res://games/rolling_towers/data/levels/rt_018.tres"
+id = "rt_018"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_3lupi"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_019.tres"
+id = "rt_019"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_8dcgb"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/waves_03.tres"
+id = "coil"
+towers = PackedStringArray("bolt", "frost", "mortar")
+
+[sub_resource type="Resource" id="Resource_eue4y"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_021.tres"
+stars_to_unlock = 36
+id = "rt_021"
+note = "New enemy: Shells shrug off weak hits. New tower: Lance hits hard from far away."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ok0jq"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("15_dbkn8")
+waves_path = "res://games/rolling_towers/data/levels/rt_022.tres"
+id = "rt_022"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_4p5wy"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_023.tres"
+id = "rt_023"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_kkc8b"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("16_hf70p")
+waves_path = "res://games/rolling_towers/data/levels/rt_024.tres"
+id = "rt_024"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_wj7b7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("17_lik0s")
+waves_path = "res://games/rolling_towers/data/levels/rt_025.tres"
+id = "rt_025"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ombdp"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("18_ymoaj")
+waves_path = "res://games/rolling_towers/data/levels/rt_026.tres"
+id = "rt_026"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_vnihb"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_027.tres"
+id = "rt_027"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_5x8hx"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("15_dbkn8")
+waves_path = "res://games/rolling_towers/data/levels/rt_028.tres"
+id = "rt_028"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_bdtgg"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_029.tres"
+id = "rt_029"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_cm26a"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("16_hf70p")
+waves_path = "res://games/rolling_towers/data/levels/rt_030.tres"
+id = "rt_030"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_xhkim"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_031.tres"
+stars_to_unlock = 54
+id = "rt_031"
+note = "New enemy: Menders heal over time. Focus fire on them."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_xinew"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("2_jglqy")
+waves_path = "res://games/rolling_towers/data/levels/rt_032.tres"
+id = "rt_032"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_1ejge"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_033.tres"
+id = "rt_033"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_42mw7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("20_7n86i")
+waves_path = "res://games/rolling_towers/data/levels/rt_034.tres"
+id = "rt_034"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_fa04b"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("5_7kw8r")
+waves_path = "res://games/rolling_towers/data/levels/rt_035.tres"
+id = "rt_035"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ne2b2"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("10_84ecx")
+waves_path = "res://games/rolling_towers/data/levels/rt_036.tres"
+id = "rt_036"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_tjlbs"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_037.tres"
+id = "rt_037"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_o16y4"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("2_jglqy")
+waves_path = "res://games/rolling_towers/data/levels/rt_038.tres"
+id = "rt_038"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_bsjmg"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_039.tres"
+id = "rt_039"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_kv6l0"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("20_7n86i")
+waves_path = "res://games/rolling_towers/data/levels/rt_040.tres"
+id = "rt_040"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_0xnpp"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_041.tres"
+stars_to_unlock = 72
+id = "rt_041"
+note = "New enemy: Splitters burst into a swarm when they fall."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_yyxtd"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/levels/rt_042.tres"
+id = "rt_042"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_45yp5"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_043.tres"
+id = "rt_043"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_7180p"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("11_tp26u")
+waves_path = "res://games/rolling_towers/data/levels/rt_044.tres"
+id = "rt_044"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ejogs"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("13_jla0o")
+waves_path = "res://games/rolling_towers/data/levels/rt_045.tres"
+id = "rt_045"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_6evl0"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("16_hf70p")
+waves_path = "res://games/rolling_towers/data/levels/rt_046.tres"
+id = "rt_046"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ohgy3"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_047.tres"
+id = "rt_047"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_c2cs8"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/levels/rt_048.tres"
+id = "rt_048"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_u064r"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_049.tres"
+id = "rt_049"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_pqlop"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("11_tp26u")
+waves_path = "res://games/rolling_towers/data/levels/rt_050.tres"
+id = "rt_050"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_i85af"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("15_dbkn8")
+waves_path = "res://games/rolling_towers/data/levels/rt_051.tres"
+stars_to_unlock = 90
+id = "rt_051"
+note = "Boss: a Juggernaut walks in at the end. Have your best towers ready."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_gdqq1"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_052.tres"
+id = "rt_052"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_yaktj"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("8_xitbj")
+waves_path = "res://games/rolling_towers/data/levels/rt_053.tres"
+id = "rt_053"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_k8x47"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("17_lik0s")
+waves_path = "res://games/rolling_towers/data/levels/rt_054.tres"
+id = "rt_054"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_xg5nv"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("20_7n86i")
+waves_path = "res://games/rolling_towers/data/levels/rt_055.tres"
+id = "rt_055"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_jli3m"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("12_o8tn5")
+waves_path = "res://games/rolling_towers/data/levels/rt_056.tres"
+id = "rt_056"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_s3nua"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("15_dbkn8")
+waves_path = "res://games/rolling_towers/data/levels/rt_057.tres"
+id = "rt_057"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_maxy7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_058.tres"
+id = "rt_058"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_2nr04"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("8_xitbj")
+waves_path = "res://games/rolling_towers/data/levels/rt_059.tres"
+id = "rt_059"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_srwkh"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("17_lik0s")
+waves_path = "res://games/rolling_towers/data/levels/rt_060.tres"
+id = "rt_060"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_la3lm"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("3_r4hgu")
+waves_path = "res://games/rolling_towers/data/levels/rt_061.tres"
+stars_to_unlock = 108
+id = "rt_061"
+note = "Less gold to start. Every tower has to count."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_g6ref"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_062.tres"
+id = "rt_062"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_78bu2"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_063.tres"
+id = "rt_063"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ivm8s"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("6_7dib3")
+waves_path = "res://games/rolling_towers/data/levels/rt_064.tres"
+id = "rt_064"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_rbxfp"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("16_hf70p")
+waves_path = "res://games/rolling_towers/data/levels/rt_065.tres"
+id = "rt_065"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_faju3"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("11_tp26u")
+waves_path = "res://games/rolling_towers/data/levels/rt_066.tres"
+id = "rt_066"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_cdhkp"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("3_r4hgu")
+waves_path = "res://games/rolling_towers/data/levels/rt_067.tres"
+id = "rt_067"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_hxye7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_068.tres"
+id = "rt_068"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_1q40k"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_069.tres"
+id = "rt_069"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_45323"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("6_7dib3")
+waves_path = "res://games/rolling_towers/data/levels/rt_070.tres"
+id = "rt_070"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_d5yoh"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_071.tres"
+stars_to_unlock = 126
+id = "rt_071"
+note = "Short breaks between waves. Build fast."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_2iihp"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_072.tres"
+id = "rt_072"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_h7grh"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_073.tres"
+id = "rt_073"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_2vcy5"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("18_ymoaj")
+waves_path = "res://games/rolling_towers/data/levels/rt_074.tres"
+id = "rt_074"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ayf7f"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("10_84ecx")
+waves_path = "res://games/rolling_towers/data/levels/rt_075.tres"
+id = "rt_075"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_4cwfg"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("20_7n86i")
+waves_path = "res://games/rolling_towers/data/levels/rt_076.tres"
+id = "rt_076"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_j5fu7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("4_4fg1s")
+waves_path = "res://games/rolling_towers/data/levels/rt_077.tres"
+id = "rt_077"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_v36p6"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("7_reubn")
+waves_path = "res://games/rolling_towers/data/levels/rt_078.tres"
+id = "rt_078"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_b1icl"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_079.tres"
+id = "rt_079"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_og6j1"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("18_ymoaj")
+waves_path = "res://games/rolling_towers/data/levels/rt_080.tres"
+id = "rt_080"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_l4ykx"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("22_0de5w")
+waves_path = "res://games/rolling_towers/data/levels/rt_081.tres"
+stars_to_unlock = 144
+id = "rt_081"
+note = "Three lanes. Spread your towers out."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_2btta"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_082.tres"
+id = "rt_082"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_g44k7"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_083.tres"
+id = "rt_083"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_fcnf2"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("23_tyhpf")
+waves_path = "res://games/rolling_towers/data/levels/rt_084.tres"
+id = "rt_084"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_j1v0i"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("16_hf70p")
+waves_path = "res://games/rolling_towers/data/levels/rt_085.tres"
+id = "rt_085"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_8pqck"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("11_tp26u")
+waves_path = "res://games/rolling_towers/data/levels/rt_086.tres"
+id = "rt_086"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_l2u3w"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("22_0de5w")
+waves_path = "res://games/rolling_towers/data/levels/rt_087.tres"
+id = "rt_087"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_sua1q"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("14_u7tgx")
+waves_path = "res://games/rolling_towers/data/levels/rt_088.tres"
+id = "rt_088"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_t5mqa"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("21_xttjx")
+waves_path = "res://games/rolling_towers/data/levels/rt_089.tres"
+id = "rt_089"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_qela6"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("23_tyhpf")
+waves_path = "res://games/rolling_towers/data/levels/rt_090.tres"
+id = "rt_090"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_fomwu"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/levels/rt_091.tres"
+stars_to_unlock = 162
+id = "rt_091"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_lmhmd"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("22_0de5w")
+waves_path = "res://games/rolling_towers/data/levels/rt_092.tres"
+id = "rt_092"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ncgqi"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("19_7y1yw")
+waves_path = "res://games/rolling_towers/data/levels/rt_093.tres"
+id = "rt_093"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_8e5bs"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("8_xitbj")
+waves_path = "res://games/rolling_towers/data/levels/rt_094.tres"
+id = "rt_094"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_2x5ke"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("13_jla0o")
+waves_path = "res://games/rolling_towers/data/levels/rt_095.tres"
+id = "rt_095"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_ubj4r"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("23_tyhpf")
+waves_path = "res://games/rolling_towers/data/levels/rt_096.tres"
+id = "rt_096"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_lw2jr"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("20_7n86i")
+waves_path = "res://games/rolling_towers/data/levels/rt_097.tres"
+id = "rt_097"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_hnyok"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("12_o8tn5")
+waves_path = "res://games/rolling_towers/data/levels/rt_098.tres"
+id = "rt_098"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_epnlt"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("9_2clk3")
+waves_path = "res://games/rolling_towers/data/levels/rt_099.tres"
+id = "rt_099"
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
+
+[sub_resource type="Resource" id="Resource_h1c43"]
+script = ExtResource("1_wi2xn")
+map = ExtResource("22_0de5w")
+waves_path = "res://games/rolling_towers/data/levels/rt_100.tres"
+id = "rt_100"
+note = "The last map. Everything at once."
+towers = PackedStringArray("bolt", "frost", "mortar", "lance")
 
 [resource]
-script = ExtResource("8_db4pp")
-levels = Array[ExtResource("1_84lqu")]([SubResource("Resource_7amdk"), SubResource("Resource_xjluv"), SubResource("Resource_5ymda")])
+script = ExtResource("24_vgk6g")
+levels = Array[ExtResource("1_wi2xn")]([SubResource("Resource_dpg67"), SubResource("Resource_pifca"), SubResource("Resource_cxaas"), SubResource("Resource_3n4dd"), SubResource("Resource_4t0sb"), SubResource("Resource_val4s"), SubResource("Resource_84fgh"), SubResource("Resource_6g2fm"), SubResource("Resource_aqsmv"), SubResource("Resource_1itm8"), SubResource("Resource_r2g80"), SubResource("Resource_2fxiw"), SubResource("Resource_g3gbm"), SubResource("Resource_vcfxf"), SubResource("Resource_xbikv"), SubResource("Resource_q8xwr"), SubResource("Resource_pevp6"), SubResource("Resource_oaghn"), SubResource("Resource_3lupi"), SubResource("Resource_8dcgb"), SubResource("Resource_eue4y"), SubResource("Resource_ok0jq"), SubResource("Resource_4p5wy"), SubResource("Resource_kkc8b"), SubResource("Resource_wj7b7"), SubResource("Resource_ombdp"), SubResource("Resource_vnihb"), SubResource("Resource_5x8hx"), SubResource("Resource_bdtgg"), SubResource("Resource_cm26a"), SubResource("Resource_xhkim"), SubResource("Resource_xinew"), SubResource("Resource_1ejge"), SubResource("Resource_42mw7"), SubResource("Resource_fa04b"), SubResource("Resource_ne2b2"), SubResource("Resource_tjlbs"), SubResource("Resource_o16y4"), SubResource("Resource_bsjmg"), SubResource("Resource_kv6l0"), SubResource("Resource_0xnpp"), SubResource("Resource_yyxtd"), SubResource("Resource_45yp5"), SubResource("Resource_7180p"), SubResource("Resource_ejogs"), SubResource("Resource_6evl0"), SubResource("Resource_ohgy3"), SubResource("Resource_c2cs8"), SubResource("Resource_u064r"), SubResource("Resource_pqlop"), SubResource("Resource_i85af"), SubResource("Resource_gdqq1"), SubResource("Resource_yaktj"), SubResource("Resource_k8x47"), SubResource("Resource_xg5nv"), SubResource("Resource_jli3m"), SubResource("Resource_s3nua"), SubResource("Resource_maxy7"), SubResource("Resource_2nr04"), SubResource("Resource_srwkh"), SubResource("Resource_la3lm"), SubResource("Resource_g6ref"), SubResource("Resource_78bu2"), SubResource("Resource_ivm8s"), SubResource("Resource_rbxfp"), SubResource("Resource_faju3"), SubResource("Resource_cdhkp"), SubResource("Resource_hxye7"), SubResource("Resource_1q40k"), SubResource("Resource_45323"), SubResource("Resource_d5yoh"), SubResource("Resource_2iihp"), SubResource("Resource_h7grh"), SubResource("Resource_2vcy5"), SubResource("Resource_ayf7f"), SubResource("Resource_4cwfg"), SubResource("Resource_j5fu7"), SubResource("Resource_v36p6"), SubResource("Resource_b1icl"), SubResource("Resource_og6j1"), SubResource("Resource_l4ykx"), SubResource("Resource_2btta"), SubResource("Resource_g44k7"), SubResource("Resource_fcnf2"), SubResource("Resource_j1v0i"), SubResource("Resource_8pqck"), SubResource("Resource_l2u3w"), SubResource("Resource_sua1q"), SubResource("Resource_t5mqa"), SubResource("Resource_qela6"), SubResource("Resource_fomwu"), SubResource("Resource_lmhmd"), SubResource("Resource_ncgqi"), SubResource("Resource_8e5bs"), SubResource("Resource_2x5ke"), SubResource("Resource_ubj4r"), SubResource("Resource_lw2jr"), SubResource("Resource_hnyok"), SubResource("Resource_epnlt"), SubResource("Resource_h1c43")])
+chapter_size = 10
+chapter_names = PackedStringArray("First Rails", "Two Gates", "Iron Shells", "Menders", "Splitters", "Heavy Steps", "Lean Times", "Rush Hour", "Three Lanes", "Grand Line")
+sequential = true
