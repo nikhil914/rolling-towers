@@ -18,10 +18,10 @@ In Rolling Towers, every tower sits on a rail. While a wave is coming, drag it a
 
 ROLLING TOWERS
 - Slide towers along rails while the enemies move
-- Three towers: fast Bolt, splashing Mortar and slowing Frost
+- Four towers: fast Bolt, splashing Mortar, slowing Frost and long-range Lance
 - Two upgrade tiers per tower, plus a rail motor to move faster
 - Optional slow motion while your finger is down
-- Three maps with ten waves each, unlocked with stars
+- 100 levels in ten chapters, with armored, healing and splitting enemies along the way
 
 FRIENDLY FIRE DEFENSE
 Every missed shot keeps flying. Place towers so their misses fly into empty ground, not into your base or your other towers. Build walls to catch strays. A line-of-fire preview shows where every shot will end up before you build.
