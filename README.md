@@ -19,6 +19,7 @@ Shared shell in place: menu, settings, save data and coins. Rolling Towers and F
 - [Build prompts](docs/ai-build-prompts.md) - milestone-by-milestone prompts for a coding agent
 - [Release checklist](docs/store/release.md) - building the AAB and the Play Console steps
 - [Privacy policy](https://nikhil914.github.io/rolling-towers/privacy/)
+- [Game handoff reports](docs/handoff/README.md) - one self-contained report per game
 - [CLAUDE.md](CLAUDE.md) - project brief and coding rules for the agent
 
 ## Stack
