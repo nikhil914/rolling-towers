@@ -33,6 +33,8 @@ var _gold_label: Label
 var _next_button: Button
 var _speed_button: Button
 var _buy_buttons: Array[Button] = []
+## Towers this level lets the player build, in shop order.
+var _shop: Array[TdTowerDef] = []
 var _select_box: HBoxContainer
 var _upgrade_button: Button
 var _motor_button: Button
@@ -82,8 +84,12 @@ func _ready() -> void:
 func _start(index: int) -> void:
 	LevelSession.index = index
 	level = level_list.levels[index]
-	wave_set = level.waves
+	wave_set = level.wave_set()
 	map_def = level.map
+	_shop.clear()
+	for def: TdTowerDef in tower_set.towers:
+		if level.allows_tower(def.id):
+			_shop.append(def)
 	for child: Node in _world.get_children():
 		child.queue_free()
 	for child: Node in _hud.get_children():
@@ -218,7 +224,7 @@ func _build_hud() -> void:
 	_bottom_bar = bar
 	var row: HBoxContainer = HBoxContainer.new()
 	bar.add_child(row)
-	for def: TdTowerDef in tower_set.towers:
+	for def: TdTowerDef in _shop:
 		var b: Button = UI.button(Strings.PRICE % [def.display_name, def.cost], func() -> void: pass)
 		b.custom_minimum_size = Vector2(UI.px(100.0), UI.min_touch())
 		var swatch: ColorRect = ColorRect.new()
@@ -316,8 +322,8 @@ func _update_hud() -> void:
 	_next_button.visible = countdown > 0.0 and not sim.is_over()
 	_next_button.text = Strings.START_WAVE % ceili(countdown)
 	for i: int in _buy_buttons.size():
-		_buy_buttons[i].disabled = tower_set.towers[i].cost > sim.gold
-		var look: StringName = &"PrimaryButton" if tower_set.towers[i] == _armed else &""
+		_buy_buttons[i].disabled = _shop[i].cost > sim.gold
+		var look: StringName = &"PrimaryButton" if _shop[i] == _armed else &""
 		if _buy_buttons[i].theme_type_variation != look:
 			_buy_buttons[i].theme_type_variation = look
 	_sync_access()
@@ -338,6 +344,9 @@ func _update_hud() -> void:
 func _update_coach() -> void:
 	if _armed != null and _overlay == null and _buy_def == null:
 		_coach.say(Strings.RT_ARMED_LINE % _armed.display_name)
+		return
+	if _hint == Hint.DONE and level.note != "" and _overlay == null and _buy_def == null and _drag_tower == null and game.sim.runner.wave_index == 0 and not game.sim.runner.started:
+		_coach.say(level.note)
 		return
 	if _hint == Hint.DONE or _overlay != null or _buy_def != null or _drag_tower != null:
 		_coach.clear()
@@ -734,7 +743,7 @@ func _on_finished(won: bool) -> void:
 	var map_stars: Dictionary = Save.store.get_game_value(GAME_ID, "map_stars", {})
 	if won:
 		Economy.add(coins)
-		map_stars[map_def.id] = maxi(int(map_stars.get(map_def.id, 0)), stars)
+		map_stars[level.key()] = maxi(int(map_stars.get(level.key(), 0)), stars)
 		Save.store.set_game_value(GAME_ID, "map_stars", map_stars)
 	Save.store.record_result(GAME_ID, game.sim.kills, TdLevelList.total_stars(map_stars))
 	Save.write()

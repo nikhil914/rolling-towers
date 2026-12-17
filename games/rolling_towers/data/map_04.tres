@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_krimy"]
+
+[resource]
+script = ExtResource("1_krimy")
+id = "hook"
+display_name = "The Hook"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 450, 700, 450, 700, 200, 1300, 200, 1300, 700, 1980, 700)])
+rails = Array[PackedVector2Array]([PackedVector2Array(150, 600, 600, 600), PackedVector2Array(900, 330, 900, 580, 1150, 580), PackedVector2Array(1500, 300, 1500, 560)])
+spots = PackedVector2Array()

@@ -1,0 +1,256 @@
+[gd_resource type="Resource" script_class="TdWaveSet" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_n4ip2"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/grunt.tres" id="2_udy8o"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/runner.tres" id="3_u2xsy"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/brute.tres" id="4_rw042"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/swarm.tres" id="5_1866l"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/shell.tres" id="6_lshlw"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/mender.tres" id="7_xm45t"]
+[ext_resource type="Resource" path="res://games/rolling_towers/data/enemies/splitter.tres" id="8_j0bc3"]
+[ext_resource type="Script" path="res://shared/td/td_wave_set.gd" id="9_rdjc4"]
+[ext_resource type="Script" path="res://shared/td/td_wave_def.gd" id="10_f6188"]
+[ext_resource type="Script" path="res://shared/td/td_wave_group.gd" id="11_monqb"]
+
+[sub_resource type="Resource" id="Resource_d45jq"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 4
+interval = 1.8
+
+[sub_resource type="Resource" id="Resource_nkkqp"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_d45jq")])
+hp_scale = 0.52
+
+[sub_resource type="Resource" id="Resource_rymc4"]
+script = ExtResource("11_monqb")
+enemy_id = "runner"
+count = 9
+interval = 0.76
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_kouux"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 4
+interval = 1.74
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_wekya"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_rymc4"), SubResource("Resource_kouux")])
+hp_scale = 0.61
+
+[sub_resource type="Resource" id="Resource_brv1w"]
+script = ExtResource("11_monqb")
+enemy_id = "mender"
+count = 5
+interval = 1.6500000000000001
+
+[sub_resource type="Resource" id="Resource_gpjfx"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 5
+interval = 1.67
+delay = 5.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_g7ksr"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_brv1w"), SubResource("Resource_gpjfx")])
+hp_scale = 0.7000000000000001
+
+[sub_resource type="Resource" id="Resource_05lws"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 5
+interval = 1.61
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_7sfyn"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 5
+interval = 1.61
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_7naiv"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_05lws"), SubResource("Resource_7sfyn")])
+hp_scale = 0.8
+
+[sub_resource type="Resource" id="Resource_1iotx"]
+script = ExtResource("11_monqb")
+enemy_id = "shell"
+count = 5
+interval = 1.71
+
+[sub_resource type="Resource" id="Resource_bp4t5"]
+script = ExtResource("11_monqb")
+enemy_id = "swarm"
+count = 22
+interval = 0.26
+delay = 5.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_2moyd"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_1iotx"), SubResource("Resource_bp4t5")])
+hp_scale = 0.89
+
+[sub_resource type="Resource" id="Resource_qfi38"]
+script = ExtResource("11_monqb")
+enemy_id = "brute"
+count = 4
+interval = 2.15
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_pkp6r"]
+script = ExtResource("11_monqb")
+enemy_id = "grunt"
+count = 13
+interval = 0.75
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_hxxqq"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_qfi38"), SubResource("Resource_pkp6r")])
+hp_scale = 0.99
+
+[sub_resource type="Resource" id="Resource_2f5c0"]
+script = ExtResource("11_monqb")
+enemy_id = "swarm"
+count = 25
+interval = 0.23
+
+[sub_resource type="Resource" id="Resource_758vy"]
+script = ExtResource("11_monqb")
+enemy_id = "grunt"
+count = 14
+interval = 0.7000000000000001
+delay = 5.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_ccwfw"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_2f5c0"), SubResource("Resource_758vy")])
+hp_scale = 1.08
+
+[sub_resource type="Resource" id="Resource_1605e"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 7
+interval = 1.35
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_xt1wy"]
+script = ExtResource("11_monqb")
+enemy_id = "mender"
+count = 7
+interval = 1.29
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_x1fg7"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_1605e"), SubResource("Resource_xt1wy")])
+hp_scale = 1.17
+
+[sub_resource type="Resource" id="Resource_82n5h"]
+script = ExtResource("11_monqb")
+enemy_id = "grunt"
+count = 16
+interval = 0.6
+
+[sub_resource type="Resource" id="Resource_ih2a6"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 7
+interval = 1.29
+delay = 5.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_726cq"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_82n5h"), SubResource("Resource_ih2a6")])
+hp_scale = 1.27
+
+[sub_resource type="Resource" id="Resource_a2teh"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 7
+interval = 1.23
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_212rr"]
+script = ExtResource("11_monqb")
+enemy_id = "mender"
+count = 7
+interval = 1.1500000000000001
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_3rjly"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_a2teh"), SubResource("Resource_212rr")])
+hp_scale = 1.36
+
+[sub_resource type="Resource" id="Resource_nin32"]
+script = ExtResource("11_monqb")
+enemy_id = "shell"
+count = 8
+interval = 1.27
+
+[sub_resource type="Resource" id="Resource_yhwxj"]
+script = ExtResource("11_monqb")
+enemy_id = "brute"
+count = 6
+interval = 1.69
+delay = 5.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_lw7hn"]
+script = ExtResource("11_monqb")
+enemy_id = "mender"
+count = 8
+interval = 1.07
+delay = 10.0
+
+[sub_resource type="Resource" id="Resource_0nksi"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_nin32"), SubResource("Resource_yhwxj"), SubResource("Resource_lw7hn")])
+hp_scale = 1.45
+
+[sub_resource type="Resource" id="Resource_3ugi6"]
+script = ExtResource("11_monqb")
+enemy_id = "splitter"
+count = 8
+interval = 1.1
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_cloau"]
+script = ExtResource("11_monqb")
+enemy_id = "brute"
+count = 6
+interval = 1.6
+delay = 5.0
+
+[sub_resource type="Resource" id="Resource_gmmw4"]
+script = ExtResource("11_monqb")
+enemy_id = "brute"
+count = 6
+interval = 1.6
+delay = 10.0
+path_index = 1
+
+[sub_resource type="Resource" id="Resource_pupaq"]
+script = ExtResource("10_f6188")
+groups = Array[ExtResource("11_monqb")]([SubResource("Resource_3ugi6"), SubResource("Resource_cloau"), SubResource("Resource_gmmw4")])
+hp_scale = 1.55
+
+[resource]
+script = ExtResource("9_rdjc4")
+enemies = Array[ExtResource("1_n4ip2")]([ExtResource("2_udy8o"), ExtResource("3_u2xsy"), ExtResource("4_rw042"), ExtResource("5_1866l"), ExtResource("6_lshlw"), ExtResource("7_xm45t"), ExtResource("8_j0bc3")])
+waves = Array[ExtResource("10_f6188")]([SubResource("Resource_nkkqp"), SubResource("Resource_wekya"), SubResource("Resource_g7ksr"), SubResource("Resource_7naiv"), SubResource("Resource_2moyd"), SubResource("Resource_hxxqq"), SubResource("Resource_ccwfw"), SubResource("Resource_x1fg7"), SubResource("Resource_726cq"), SubResource("Resource_3rjly"), SubResource("Resource_0nksi"), SubResource("Resource_pupaq")])
+start_gold = 260
+first_wave_delay = 12.0
+star_leak_limits = PackedInt32Array(2, 9, 19)

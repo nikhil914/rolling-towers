@@ -60,9 +60,14 @@ func _stage(scene: Node, stage: String) -> void:
 	var game: Variant = scene.get("game")
 	if game is RtGame:
 		var rt: RtGame = game
+		var level: TdLevel = scene.get("level")
+		var shop: Array[TdTowerDef] = []
+		for def: TdTowerDef in rt.config.towers:
+			if level == null or level.allows_tower(def.id):
+				shop.append(def)
 		rt.sim.gold += 400
 		for i: int in mini(rt.rails.size(), 3):
-			var def: TdTowerDef = rt.config.towers[i % rt.config.towers.size()]
+			var def: TdTowerDef = shop[i % shop.size()]
 			var tower: RailTower = rt.buy(def, i, rt.rails[i].get_baked_length() * 0.4)
 			if tower != null and i == 0:
 				rt.upgrade(tower)
@@ -94,9 +99,10 @@ func _stage(scene: Node, stage: String) -> void:
 		else:
 			scene.call("_finish")
 	elif stage == "armed":
-		var defs: Array = (game.get("config") as Object).get("towers")
+		var shop: Variant = scene.get("_shop")
+		var defs: Array = shop if shop != null else (game.get("config") as Object).get("towers")
 		scene.set("_touch_frame", Engine.get_process_frames())
-		scene.call("_arm", defs[1])
+		scene.call("_arm", defs[mini(1, defs.size() - 1)])
 	elif stage == "lose":
 		var report: TdLossReport = scene.get("_report")
 		report.record_leak(0, 9)

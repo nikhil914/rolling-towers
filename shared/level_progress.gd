@@ -1,6 +1,6 @@
 class_name LevelProgress
 extends RefCounted
-## Map states for a level list: which maps are locked, done and the current one.
+## Level states for a level list: which levels are locked, done and the current one.
 
 enum State { LOCKED, OPEN, CURRENT, DONE }
 
@@ -25,7 +25,7 @@ static func current_index(list: TdLevelList, map_stars: Dictionary) -> int:
 
 
 static func stars_for(list: TdLevelList, map_stars: Dictionary, index: int) -> int:
-	return int(map_stars.get(list.levels[index].map.id, 0))
+	return list.stars_for(map_stars, index)
 
 
 static func states(list: TdLevelList, map_stars: Dictionary) -> Array[State]:

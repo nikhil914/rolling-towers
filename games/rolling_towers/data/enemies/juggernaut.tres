@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TdEnemyDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_2ibhg"]
+
+[resource]
+script = ExtResource("1_2ibhg")
+id = "juggernaut"
+color = Color(0.4745098, 0.33333334, 0.28235295, 1)
+hp = 900.0
+speed = 42.0
+reward = 60
+radius = 36.0
+armor = 5.0

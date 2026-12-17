@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_c7aql"]
+
+[resource]
+script = ExtResource("1_c7aql")
+id = "twin_gates_flip"
+display_name = "Twin Gates"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 790, 700, 790, 700, 490, 1300, 490, 1300, 800, 1980, 800), PackedVector2Array(-60, 230, 500, 230, 500, 490, 1300, 490, 1300, 800, 1980, 800)])
+rails = Array[PackedVector2Array]([PackedVector2Array(300, 670, 300, 350), PackedVector2Array(820, 630, 1180, 630), PackedVector2Array(1500, 670, 1500, 230, 1000, 230)])
+spots = PackedVector2Array()

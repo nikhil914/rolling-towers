@@ -14,13 +14,15 @@ var flash: float = 0.0
 
 
 var max_hp: float = 0.0
+var hp_scale: float = 1.0
 
 
-func reset(enemy_def: TdEnemyDef, path: int, hp_scale: float = 1.0) -> void:
+func reset(enemy_def: TdEnemyDef, path: int, scale_hp: float = 1.0) -> void:
 	def = enemy_def
 	path_index = path
 	offset = 0.0
-	max_hp = enemy_def.hp * hp_scale
+	hp_scale = scale_hp
+	max_hp = enemy_def.hp * scale_hp
 	hp = max_hp
 	slow_factor = 1.0
 	slow_left = 0.0

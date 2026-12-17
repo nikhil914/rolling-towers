@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_ils1c"]
+
+[resource]
+script = ExtResource("1_ils1c")
+id = "crossing_flip"
+display_name = "Crossroads"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 830, 1200, 830, 1200, -60), PackedVector2Array(-60, 410, 1980, 410)])
+rails = Array[PackedVector2Array]([PackedVector2Array(150, 620, 1050, 620), PackedVector2Array(1380, 750, 1380, 530), PackedVector2Array(300, 250, 1050, 250), PackedVector2Array(1350, 250, 1800, 250)])
+spots = PackedVector2Array()

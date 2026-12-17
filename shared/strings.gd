@@ -67,6 +67,10 @@ const WAVES: String = "%d waves"
 const NEEDS_STARS: String = "Needs %d stars"
 const STARS_TO_GO: String = "Earn %d more stars on earlier maps to open this one."
 const STAR_TO_GO_ONE: String = "Earn 1 more star on earlier maps to open this one."
+const CLEAR_TO_OPEN: String = "Clear map %d to open this one."
+const CHAPTER: String = "Chapter %d: %s"
+const CHAPTER_PREVIOUS: String = "Previous chapter"
+const CHAPTER_NEXT: String = "Next chapter"
 
 # Shared play HUD
 const PAUSE: String = "Pause"

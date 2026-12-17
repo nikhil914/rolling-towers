@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_8eehi"]
+
+[resource]
+script = ExtResource("1_8eehi")
+id = "fork_flip"
+display_name = "The Fork"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 800, 900, 800, 900, 600, 1980, 600), PackedVector2Array(-60, 300, 900, 300, 900, 600, 1980, 600)])
+rails = Array[PackedVector2Array]([PackedVector2Array(200, 600, 750, 600), PackedVector2Array(1050, 750, 1800, 750), PackedVector2Array(1050, 450, 1800, 450)])
+spots = PackedVector2Array()

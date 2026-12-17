@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_sc4k6"]
+
+[resource]
+script = ExtResource("1_sc4k6")
+id = "lanes_flip"
+display_name = "Three Lanes"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 850, 1980, 850), PackedVector2Array(-60, 600, 1980, 600), PackedVector2Array(-60, 350, 1980, 350)])
+rails = Array[PackedVector2Array]([PackedVector2Array(200, 725, 1700, 725), PackedVector2Array(200, 475, 1700, 475)])
+spots = PackedVector2Array()

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_gxrxn"]
+
+[resource]
+script = ExtResource("1_gxrxn")
+id = "coil_flip"
+display_name = "The Coil"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 850, 1700, 850, 1700, 230, 300, 230, 300, 630, 1400, 630, 1400, 410, 700, 410)])
+rails = Array[PackedVector2Array]([PackedVector2Array(500, 740, 1500, 740), PackedVector2Array(1550, 750, 1550, 310), PackedVector2Array(450, 320, 1250, 320)])
+spots = PackedVector2Array()

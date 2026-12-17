@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="TdEnemyDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_cfqhy"]
+
+[resource]
+script = ExtResource("1_cfqhy")
+id = "mender"
+color = Color(0.9411765, 0.38431373, 0.57254905, 1)
+hp = 80.0
+speed = 95.0
+reward = 10
+radius = 22.0
+regen = 6.0

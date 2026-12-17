@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_d4cj4"]
+
+[resource]
+script = ExtResource("1_d4cj4")
+id = "meadow_flip"
+display_name = "Meadow Bends"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 800, 400, 800, 400, 310, 880, 310, 880, 750, 1360, 750, 1360, 310, 1980, 310)])
+rails = Array[PackedVector2Array]([PackedVector2Array(200, 670, 200, 190), PackedVector2Array(640, 870, 640, 430), PackedVector2Array(1120, 580, 1120, 180, 1700, 180)])
+spots = PackedVector2Array()

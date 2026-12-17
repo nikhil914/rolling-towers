@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_x7qvn"]
+
+[resource]
+script = ExtResource("1_x7qvn")
+id = "lanes"
+display_name = "Three Lanes"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 200, 1980, 200), PackedVector2Array(-60, 450, 1980, 450), PackedVector2Array(-60, 700, 1980, 700)])
+rails = Array[PackedVector2Array]([PackedVector2Array(200, 325, 1700, 325), PackedVector2Array(200, 575, 1700, 575)])
+spots = PackedVector2Array()

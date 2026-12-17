@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="TdMapDef" format=3]
+
+[ext_resource type="Script" path="res://shared/td/td_map_def.gd" id="1_qkcnc"]
+
+[resource]
+script = ExtResource("1_qkcnc")
+id = "split_flip"
+display_name = "Split Valley"
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 600, 500, 600, 500, 830, 1400, 830, 1400, 600, 1980, 600), PackedVector2Array(-60, 600, 500, 600, 500, 370, 1400, 370, 1400, 600, 1980, 600)])
+rails = Array[PackedVector2Array]([PackedVector2Array(650, 600, 1250, 600), PackedVector2Array(150, 750, 400, 750), PackedVector2Array(1550, 750, 1800, 750), PackedVector2Array(650, 230, 1250, 230)])
+spots = PackedVector2Array()

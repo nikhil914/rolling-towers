@@ -34,4 +34,7 @@ func validate() -> PackedStringArray:
 				problems.append("wave %d: unknown enemy '%s'" % [w + 1, group.enemy_id])
 			if group.count <= 0 or group.interval < 0.0 or group.delay < 0.0:
 				problems.append("wave %d: bad group numbers" % (w + 1))
+	for enemy: TdEnemyDef in enemies:
+		if enemy.split_into != "" and (find_enemy(enemy.split_into) == null or enemy.split_count <= 0):
+			problems.append("enemy '%s' splits into unknown enemy '%s'" % [enemy.id, enemy.split_into])
 	return problems
