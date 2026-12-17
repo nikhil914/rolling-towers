@@ -1,5 +1,7 @@
 # Lucky Rolls: handoff
 
+> Lucky Rolls now lives in its own repository, [nikhil914/lucky-rolls](https://github.com/nikhil914/lucky-rolls). Its current handoff report is [docs/handoff.md](https://github.com/nikhil914/lucky-rolls/blob/main/docs/handoff.md) there. This copy describes `apps/lucky_rolls/` in this repository as it was before the split.
+
 Everything needed to pick up Lucky Rolls as its own project, without reading the rest of the repository first.
 
 ## At a glance

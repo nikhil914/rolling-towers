@@ -4,37 +4,31 @@ Each report below stands on its own: what the game is, where its code, data, tes
 
 Repository: https://github.com/nikhil914/rolling-towers (public). Releases: https://github.com/nikhil914/rolling-towers/releases.
 
-| Game | Report | Code | Package | Version | Latest APK |
+| Game | Report | Repository | Package | Version | Latest APK |
 |---|---|---|---|---|---|
 | Rolling Towers (anthology of five games) | [rolling-towers.md](rolling-towers.md) | [repo root](https://github.com/nikhil914/rolling-towers) | `com.redbrickdev.rollingtower` | 1.8.0 in code, release tag V1.1.0 | [rolling-towers-V1.1.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/V1.1.0/rolling-towers-V1.1.0.apk) |
-| Hue Loop | [hue-loop.md](hue-loop.md) | [apps/hue_loop](https://github.com/nikhil914/rolling-towers/tree/main/apps/hue_loop) | `com.redbrickdev.hueloop` | 1.0.0 | [hue-loop-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/hue-loop-1.0.0.apk) |
-| Slip Out | [slip-out.md](slip-out.md) | [apps/slip_out](https://github.com/nikhil914/rolling-towers/tree/main/apps/slip_out) | `com.redbrickdev.slipout` | 1.0.0 | [slip-out-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/slip-out-1.0.0.apk) |
-| Pantry Merge | [pantry-merge.md](pantry-merge.md) | [apps/pantry_merge](https://github.com/nikhil914/rolling-towers/tree/main/apps/pantry_merge) | `com.redbrickdev.pantrymerge` | 1.0.0 | [pantry-merge-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/pantry-merge-1.0.0.apk) |
-| Lucky Rolls | [lucky-rolls.md](lucky-rolls.md) | [apps/lucky_rolls](https://github.com/nikhil914/rolling-towers/tree/main/apps/lucky_rolls) | `com.redbrickdev.luckyrolls` | 1.0.0 | [lucky-rolls-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/lucky-rolls-1.0.0.apk) |
-| Bannerfall | [bannerfall.md](bannerfall.md) | [apps/bannerfall](https://github.com/nikhil914/rolling-towers/tree/main/apps/bannerfall) | `com.redbrickdev.bannerfall` | 1.0.0 | [bannerfall-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/bannerfall-1.0.0.apk) |
+| Hue Loop | [hue-loop.md](hue-loop.md) | [nikhil914/hue-loop](https://github.com/nikhil914/hue-loop) | `com.redbrickdev.hueloop` | 1.1.0 in code, released 1.0.0 | [hue-loop-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/hue-loop-1.0.0.apk) |
+| Slip Out | [slip-out.md](slip-out.md) | [nikhil914/slip-out](https://github.com/nikhil914/slip-out) | `com.redbrickdev.slipout` | 1.0.0 | [slip-out-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/slip-out-1.0.0.apk) |
+| Pantry Merge | [pantry-merge.md](pantry-merge.md) | [nikhil914/pantry-merge](https://github.com/nikhil914/pantry-merge) | `com.redbrickdev.pantrymerge` | 1.0.0 | [pantry-merge-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/pantry-merge-1.0.0.apk) |
+| Lucky Rolls | [lucky-rolls.md](lucky-rolls.md) | [nikhil914/lucky-rolls](https://github.com/nikhil914/lucky-rolls) | `com.redbrickdev.luckyrolls` | 1.0.0 | [lucky-rolls-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/lucky-rolls-1.0.0.apk) |
+| Bannerfall | [bannerfall.md](bannerfall.md) | [nikhil914/bannerfall](https://github.com/nikhil914/bannerfall) | `com.redbrickdev.bannerfall` | 1.0.0 | [bannerfall-1.0.0.apk](https://github.com/nikhil914/rolling-towers/releases/download/apps-v1.0.0/bannerfall-1.0.0.apk) |
 
 All six use Godot 4.6.3 stable, GDScript with static typing, the Compatibility renderer, and GUT 9.6.1. All are offline with no ads or data collection, and all are signed with the same release key through GitHub Actions secrets.
 
-## Should each game get its own repository?
+## Own repositories
 
-Yes for the five apps, once someone wants to work on them separately. Each is already a complete Godot project with its own `project.godot`, export preset, package and tests. Only four things tie them to this repository:
+On 2026-12-17 each of the five apps was split into its own repository, with its commit history, GUT 9.6.1 in `addons/gut`, single-app `tools/test.sh`, `build_apk.sh` and `shot.sh`, a release workflow for `v*` tags, a README and its handoff report in `docs/handoff.md`:
 
-1. `apps/tools/` scripts (test, build, screenshot).
-2. `addons/gut`, which `test.sh` links in from the root.
-3. `.github/workflows/release-apps.yml`, which builds all five together.
-4. `apps/_kit/`, the master copy of the shared shell (each app already has its own `kit/` copy).
+| Game | Repository | Handoff report there |
+|---|---|---|
+| Hue Loop | [nikhil914/hue-loop](https://github.com/nikhil914/hue-loop) | [docs/handoff.md](https://github.com/nikhil914/hue-loop/blob/main/docs/handoff.md) |
+| Slip Out | [nikhil914/slip-out](https://github.com/nikhil914/slip-out) | [docs/handoff.md](https://github.com/nikhil914/slip-out/blob/main/docs/handoff.md) |
+| Pantry Merge | [nikhil914/pantry-merge](https://github.com/nikhil914/pantry-merge) | [docs/handoff.md](https://github.com/nikhil914/pantry-merge/blob/main/docs/handoff.md) |
+| Lucky Rolls | [nikhil914/lucky-rolls](https://github.com/nikhil914/lucky-rolls) | [docs/handoff.md](https://github.com/nikhil914/lucky-rolls/blob/main/docs/handoff.md) |
+| Bannerfall | [nikhil914/bannerfall](https://github.com/nikhil914/bannerfall) | [docs/handoff.md](https://github.com/nikhil914/bannerfall/blob/main/docs/handoff.md) |
 
-Splitting one app out:
+New work on these games goes to their own repositories. The copies under `apps/` here stay until the owner decides to remove them, together with `release-apps.yml` and `apps/README.md`. Releases 1.0.0 (tag `apps-v1.0.0`) stay on this repository's releases page.
 
-1. Create an empty repository, for example `nikhil914/hue-loop`.
-2. Copy history for the folder: `git subtree split --prefix=apps/hue_loop -b split/hue-loop`, then push that branch as `main` of the new repository.
-3. In the new repository, vendor GUT 9.6.1 into `addons/gut` (copy from this repository), copy `apps/tools/test.sh` and `build_apk.sh` and point them at the project root, and add a single-app release workflow based on `release-apps.yml` with `APPS` set to the one app.
-4. Add the same four signing secrets to the new repository. Keep the package name and key, or installed copies will not update.
-5. Copy this game's handoff report into the new repository's `docs/`, and add a short project brief (rules file) from its project rules section.
-6. Once the new repository builds, delete the folder here (and its entry in `release-apps.yml` and `apps/README.md`).
+Each new repository needs the four signing secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`) with the same key as here before its release workflow can sign a release build.
 
-Old release APKs stay on this repository's releases page; link to them from the new one.
-
-Rolling Towers stays here: it is the root project, and the open PR 22 targets it.
-
-The lighter option is to keep one repository and give each separate project a brief that limits it to one folder (the starter brief in each report does that). It avoids any migration, but every project still clones the whole repository and shares one Actions history and one release list.
+Rolling Towers stays here: it is the root project.

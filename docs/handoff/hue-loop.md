@@ -1,5 +1,7 @@
 # Hue Loop: handoff
 
+> Hue Loop now lives in its own repository, [nikhil914/hue-loop](https://github.com/nikhil914/hue-loop). Its current handoff report is [docs/handoff.md](https://github.com/nikhil914/hue-loop/blob/main/docs/handoff.md) there. This copy describes `apps/hue_loop/` in this repository as it was before the split.
+
 Everything needed to pick up Hue Loop as its own project, without reading the rest of the repository first.
 
 ## At a glance
