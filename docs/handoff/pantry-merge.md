@@ -1,5 +1,7 @@
 # Pantry Merge: handoff
 
+> Pantry Merge now lives in its own repository, [nikhil914/pantry-merge](https://github.com/nikhil914/pantry-merge). Its current handoff report is [docs/handoff.md](https://github.com/nikhil914/pantry-merge/blob/main/docs/handoff.md) there. This copy describes `apps/pantry_merge/` in this repository as it was before the split.
+
 Everything needed to pick up Pantry Merge as its own project, without reading the rest of the repository first.
 
 ## At a glance

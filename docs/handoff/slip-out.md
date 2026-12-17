@@ -1,5 +1,7 @@
 # Slip Out: handoff
 
+> Slip Out now lives in its own repository, [nikhil914/slip-out](https://github.com/nikhil914/slip-out). Its current handoff report is [docs/handoff.md](https://github.com/nikhil914/slip-out/blob/main/docs/handoff.md) there. This copy describes `apps/slip_out/` in this repository as it was before the split.
+
 Everything needed to pick up Slip Out as its own project, without reading the rest of the repository first.
 
 ## At a glance

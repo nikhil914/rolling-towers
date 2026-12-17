@@ -1,5 +1,7 @@
 # Bannerfall: handoff
 
+> Bannerfall now lives in its own repository, [nikhil914/bannerfall](https://github.com/nikhil914/bannerfall). Its current handoff report is [docs/handoff.md](https://github.com/nikhil914/bannerfall/blob/main/docs/handoff.md) there. This copy describes `apps/bannerfall/` in this repository as it was before the split.
+
 Everything needed to pick up Bannerfall as its own project, without reading the rest of the repository first.
 
 ## At a glance
