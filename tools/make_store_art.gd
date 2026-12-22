@@ -3,7 +3,7 @@ extends SceneTree
 ## style: toy pieces on a felt play mat with a wooden toy track.
 ## Needs a display (for example xvfb-run):
 ## godot --path . --rendering-driver opengl3 -s res://tools/make_store_art.gd -- <store_dir>
-## Writes res://art/icon/{background,foreground,icon_192}.png and, in
+## Writes res://art/icon/{background,foreground,monochrome,icon_192}.png and, in
 ## <store_dir>, icon_512.png and feature_graphic.png.
 
 const ICON_DIR: String = "res://art/icon/"
@@ -32,6 +32,9 @@ func _run() -> void:
 	bg.save_png(ICON_DIR + "background.png")
 	var fg: Image = await _render(Vector2i(ICON_LAYER, ICON_LAYER), _draw_icon_mark, true)
 	fg.save_png(ICON_DIR + "foreground.png")
+	var mono: Image = await _render(Vector2i.ONE * ICON_LAYER * 4, _draw_icon_mono, true)
+	mono.resize(ICON_LAYER, ICON_LAYER, Image.INTERPOLATE_LANCZOS)
+	mono.save_png(ICON_DIR + "monochrome.png")
 	var full: Image = await _render(Vector2i(ICON_STORE, ICON_STORE), _draw_icon_full, false)
 	full.save_png(store_dir.path_join("icon_512.png"))
 	var small: Image = full.duplicate() as Image
@@ -73,6 +76,29 @@ func _draw_icon_mark(c: Node2D, size: Vector2) -> void:
 	var track_centre: Vector2 = centre + Vector2(0, 80.0 * s + radius)
 	_track(c, track_centre, radius, 0.45, 34.0 * s)
 	_piece(c, centre + Vector2(0, 10) * s, 96.0 * s, 3, _towers[0].color, 2)
+
+
+## One-colour version for Android themed icons, which use only its alpha: the
+## tower and the track as flat shapes, inside the 66 dp safe zone.
+func _draw_icon_mono(c: Node2D, size: Vector2) -> void:
+	var s: float = size.x / ICON_LAYER
+	var centre: Vector2 = size * 0.5
+	var ink: Color = Color.WHITE
+	var tower: PackedVector2Array = []
+	for i: int in 3:
+		var a: float = -PI / 2.0 + TAU * i / 3
+		tower.append(centre + (Vector2(0, -14) + Vector2(cos(a), sin(a)) * 88.0) * s)
+	c.draw_colored_polygon(tower, ink)
+	var radius: float = 300.0 * s
+	var track: Vector2 = centre + Vector2(0, 62.0 * s + radius)
+	var half_span: float = 0.3
+	for rail: float in [-12.0, 12.0]:
+		c.draw_arc(track, radius + rail * s, -PI / 2.0 - half_span, -PI / 2.0 + half_span, 64, ink, 9.0 * s, true)
+	var ties: int = 8
+	for i: int in ties + 1:
+		var a: float = -PI / 2.0 + lerpf(-half_span, half_span, float(i) / ties)
+		var dir: Vector2 = Vector2(cos(a), sin(a))
+		c.draw_line(track + dir * (radius - 21.0 * s), track + dir * (radius + 21.0 * s), ink, 8.0 * s, true)
 
 
 func _draw_icon_full(c: Node2D, size: Vector2) -> void:

@@ -1,0 +1,5 @@
+First release.
+- Rolling Towers: 100 levels in ten chapters, four towers, and enemies that heal, split or shrug off hits
+- Friendly Fire Defense: three maps where every missed shot keeps flying
+- Tiny Island Builder: free play and a daily island
+- Light and dark themes, colour-blind aid, larger text and reduced motion

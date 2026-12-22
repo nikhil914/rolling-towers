@@ -255,10 +255,16 @@ jobs:
           java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB" > build/manifest.xml
           grep -oE '(package|android:(versionCode|versionName|minSdkVersion|targetSdkVersion|debuggable|allowBackup))="[^"]*"|<uses-permission[^>]*>' build/manifest.xml
           grep -q 'android:targetSdkVersion="36"' build/manifest.xml
-          if grep -qE 'android:debuggable="true"|android.permission.INTERNET' build/manifest.xml; then
-            echo "::error::The bundle is debuggable or asks for internet access"
+          if grep -q 'android:debuggable="true"' build/manifest.xml; then
+            echo "::error::The bundle is debuggable"
             exit 1
           fi
+          # The Play data safety answers rest on vibration being the only permission.
+          if grep -oE '<uses-permission[^>]*>' build/manifest.xml | grep -v 'android.permission.VIBRATE"'; then
+            echo "::error::The bundle asks for more than vibration"
+            exit 1
+          fi
+          unzip -l "$AAB" | grep 'icon_monochrome'
           # Play needs 16 KB aligned 64-bit libraries.
           unzip -qo "$AAB" 'base/lib/arm64-v8a/*.so' -d "$RUNNER_TEMP/libs"
           for lib in "$RUNNER_TEMP"/libs/base/lib/arm64-v8a/*.so; do

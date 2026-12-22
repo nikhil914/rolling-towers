@@ -68,7 +68,7 @@ Build prompt 8. Needs answers from you before it can finish:
 - **Icons** in `res://art/icon/`.
 - **Ads or analytics.** None are added. Options are listed for you to choose.
 
-Work that does not need you: the export preset (AAB, Gradle build, target SDK 36, one place for version code and name), `tools/build_release.sh`, store text drafts, a video shot list, the privacy policy for nikhil914.github.io, and the release checklist in `docs/store/release.md`.
+Work that does not need you: the export preset (AAB, Gradle build, target SDK 36, one place for version code and name), `tools/build_release.sh`, store text drafts, a video shot list, the privacy policy for nikhil914.github.io, and the release checklist in `docs/store/README.md`.
 
 You do: create the signing keystore, set the `GODOT_ANDROID_KEYSTORE_RELEASE_*` variables, install the Android build template, build the AAB, and run the 14-day closed test with at least 12 testers.
 

@@ -17,7 +17,7 @@ Shared shell in place: menu, settings, save data and coins. Rolling Towers is pl
 - [Feasibility study](docs/feasibility-study.md) - market, competition, design and technical feasibility, risks, timeline
 - [Build plan](docs/plan.md) - phases and what each one delivers
 - [Build prompts](docs/ai-build-prompts.md) - milestone-by-milestone prompts for a coding agent
-- [Release checklist](docs/store/release.md) - building the AAB and the Play Console steps
+- [Google Play checklist](docs/store/README.md) - building the AAB and the Play Console steps
 - [Privacy policy](https://nikhil914.github.io/rolling-towers/privacy/)
 - [Game handoff reports](docs/handoff/README.md) - one self-contained report per game
 - [CLAUDE.md](CLAUDE.md) - project brief and coding rules for the agent
@@ -38,4 +38,4 @@ godot --headless --path . --quit-after 600
 
 ## Release build
 
-Run the [Release workflow](.github/workflows/release.yml) with build `store` to get the signed AAB for Play Console. The steps are in the [release checklist](docs/store/release.md).
+Run the [Release workflow](.github/workflows/release.yml) with build `store` to get the signed AAB for Play Console. The steps are in the [Google Play checklist](docs/store/README.md).

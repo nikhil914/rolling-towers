@@ -19,7 +19,7 @@ Everything needed to pick up the Rolling Towers app as its own project. This is 
 | Privacy policy | https://nikhil914.github.io/rolling-towers/privacy/ |
 | Open work | None. [PR 22](https://github.com/nikhil914/rolling-towers/pull/22) (100 levels in ten chapters) merged on 2026-12-17; release 1.9.0 not built yet |
 
-The release tag and the in-code version have drifted (tag V1.1.0, code 1.9.0). Pick one scheme before the next release; the release notes in `docs/store/release-notes/` follow the code version (`v1.7.0.md`, `v1.8.0.md`, `v1.9.0.md`).
+The release tag and the in-code version have drifted (tag V1.1.0, code 1.9.2). Pick one scheme before the next release; the release notes in `docs/store/release-notes/` follow the code version (`v1.7.0.md`, `v1.9.0.md`, `v1.9.2.md`).
 
 ## What the app is
 
@@ -71,9 +71,9 @@ GUT prints leak errors at exit even with no tests. They are harmless.
 
 Screenshots: `xvfb-run godot --path . --rendering-driver opengl3 --resolution 1920x1080 -s res://tools/screenshots.gd -- <out_dir> <light|dark> [scene ...]`.
 
-**Sideload APK on GitHub.** Push a `v*` tag, or run **Release APK** by hand ([Actions](https://github.com/nikhil914/rolling-towers/actions/workflows/release.yml)) with a tag and `build` (`release` or `debug`). It turns the preset into a non-Gradle APK export, signs with the secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`, and publishes with notes from `docs/store/release-notes/<tag>.md`. Debug builds install as `com.redbrickdev.rollingtower.debug` next to the release app.
+**Sideload APK on GitHub.** Push a `v*` tag, or run **Release** by hand ([Actions](https://github.com/nikhil914/rolling-towers/actions/workflows/release.yml)) with a tag and `build` (`release` or `debug`). It turns the preset into a non-Gradle APK export, signs with the secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`, and publishes with notes from `docs/store/release-notes/<tag>.md`. Debug builds install as `com.redbrickdev.rollingtower.debug` next to the release app.
 
-**Play Store AAB.** Follow [`docs/store/release.md`](https://github.com/nikhil914/rolling-towers/blob/main/docs/store/release.md): install the Android build template, set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER`, `_PASSWORD`, then run `tools/build_release.sh`. It derives the version code from `config/version` (1.2.3 becomes 10203), runs the tests and writes `build/app.aab`. Play closed testing (12 testers for 14 days) has not started.
+**Play Store AAB.** Run the same workflow with `build` set to `store`. It tests, builds, signs and checks the AAB and keeps it as the `play-bundle` artifact, with no tag or GitHub release. `tools/build_release.sh` does the same on your own machine. The version code comes from `config/version` (1.2.3 becomes 10203). The Play Console steps are in [`docs/store/README.md`](https://github.com/nikhil914/rolling-towers/blob/main/docs/store/README.md). Play closed testing has not started.
 
 Actions billing may be on hold. If a workflow does not start, check billing in the GitHub account settings first.
 
@@ -93,7 +93,7 @@ The full brief is [`CLAUDE.md`](https://github.com/nikhil914/rolling-towers/blob
 - Build and publish release 1.9.0 (100 levels).
 - Friendly Fire Defense could reuse the chapter level system from Rolling Towers.
 - Bridge on a Budget and Ant Colony Commander (see `docs/plan.md`, "Later updates").
-- Play Store submission from `docs/store/release.md`.
+- Play Store submission from `docs/store/README.md`.
 - Art pass when the owner asks.
 
 ## Starter brief for a new project
