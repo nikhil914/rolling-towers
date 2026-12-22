@@ -5,7 +5,7 @@
 - [x] Package name: `com.redbrickdev.rollingtower` (set in `export_presets.cfg`). It cannot change after the first upload.
 - [x] Launcher icons in `art/icon/`.
 - [x] Upload key: the release keystore in the repository secrets (`RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`). Keep a copy of the keystore and its passwords outside GitHub, since secrets cannot be read back.
-- [ ] Bump `application/config/version` in `project.godot` for every upload. The version code follows from it: 1.9.0 becomes 10900.
+- [ ] Bump `application/config/version` in `project.godot` for every upload. The version code follows from it: 1.9.1 becomes 10901.
 - [ ] Run the [Release workflow](https://github.com/nikhil914/rolling-towers/actions/workflows/release.yml) with the tag `v<version>` and build `store`. It runs the tests, builds and signs the AAB, checks it, and keeps it for 30 days as the `play-bundle` artifact on the run page. It does not create a tag or a GitHub release.
 
 To build on your own machine instead, install the 4.6.3 export templates (Editor > Manage Export Templates) and the build template (Project > Install Android Build Template), set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `_USER` and `_PASSWORD`, and run `tools/build_release.sh`. It writes `build/app.aab`. Godot takes one password, so this only works when the keystore and the key share it.

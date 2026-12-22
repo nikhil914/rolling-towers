@@ -6,5 +6,5 @@
 script = ExtResource("1_1punj")
 id = "two_lanes"
 display_name = "Two Lanes"
-paths = Array[PackedVector2Array]([PackedVector2Array(-60, 200, 700, 200, 700, 360, 1300, 360, 1300, 460, 1700, 460), PackedVector2Array(-60, 760, 900, 760, 900, 560, 1300, 560, 1300, 460, 1700, 460)])
-spots = PackedVector2Array(400, 330, 400, 620, 1150, 220, 1000, 220, 1000, 660, 700, 860, 1100, 460, 1500, 300, 1500, 620, 200, 480)
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 230, 700, 230, 700, 360, 1300, 360, 1300, 460, 1700, 460), PackedVector2Array(-60, 720, 900, 720, 900, 560, 1300, 560, 1300, 460, 1700, 460)])
+spots = PackedVector2Array(400, 340, 400, 610, 1150, 240, 1000, 240, 1000, 660, 700, 815, 1100, 460, 1500, 300, 1500, 620, 200, 480)

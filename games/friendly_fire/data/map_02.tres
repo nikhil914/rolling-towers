@@ -6,5 +6,5 @@
 script = ExtResource("1_wr8fo")
 id = "ring_road"
 display_name = "Ring Road"
-paths = Array[PackedVector2Array]([PackedVector2Array(-60, 160, 1600, 160, 1600, 780, 360, 780, 360, 460, 960, 460)])
-spots = PackedVector2Array(700, 300, 1100, 300, 1400, 470, 1100, 640, 700, 640, 200, 300, 200, 640, 1780, 470, 1000, 880, 1300, 60)
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 230, 1600, 230, 1600, 720, 360, 720, 360, 460, 960, 460)])
+spots = PackedVector2Array(700, 345, 1100, 345, 1400, 475, 1100, 590, 700, 590, 200, 350, 200, 640, 1780, 475, 1000, 815, 1780, 260)
