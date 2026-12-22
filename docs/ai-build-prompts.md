@@ -249,7 +249,7 @@ Read CLAUDE.md first. Task: prepare the first Play Store release.
 4. Signing only through GODOT_ANDROID_KEYSTORE_RELEASE_PATH, _USER and _PASSWORD, which I set. Do not set any debug keystore variables in the same shell.
 5. A script tools/build_release.sh that runs the GUT suite, then: godot --headless --path . --export-release "Android" build/app.aab
 6. Drafts in docs/store/: short and full store description, a 30-second video shot list that opens on the rail-drag mechanic, and a privacy policy for my nikhil914.github.io site that matches what the app actually collects.
-7. A checklist in docs/store/release.md: closed test with at least 12 testers for 14 days, Data safety form, target audience 13+, content rating.
+7. A checklist in docs/store/README.md: closed test with at least 12 testers for 14 days, Data safety form, target audience 13+, content rating.
 8. Ads or analytics: do not add any SDK. List options and ask me first.
 
 Stop when done. Do not upload anything.
