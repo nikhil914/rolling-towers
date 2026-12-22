@@ -1,4 +1,4 @@
-name: Release APK
+name: Release
 
 on:
   push:
@@ -9,9 +9,9 @@ on:
         description: Version tag to create and release, for example v1.8.0
         required: true
       build:
-        description: debug installs next to the store app and can be debugged; release is signed with the release key
+        description: debug installs next to the store app and can be debugged; release is an APK signed with the release key; store is the signed AAB for Play Console, kept as a run artifact
         type: choice
-        options: [debug, release]
+        options: [debug, release, store]
         default: debug
 
 concurrency:
@@ -28,6 +28,7 @@ env:
 
 jobs:
   apk:
+    if: inputs.build != 'store'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -162,3 +163,119 @@ jobs:
             set -- --generate-notes
           fi
           gh release create "$TAG" "$APK" --target "$GITHUB_SHA" --title "$title" "$@"
+
+  bundle:
+    if: inputs.build == 'store'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set version
+        run: |
+          version=$(sed -n 's/^config\/version="\(.*\)"/\1/p' project.godot)
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::Tag $TAG does not match version $version in project.godot"
+            exit 1
+          fi
+          IFS=. read -r major minor patch <<< "$version"
+          code=$((major * 10000 + minor * 100 + patch))
+          # Godot takes one password for both the store and the key, so the bundle is signed after the export.
+          sed -i \
+            -e "s/^version\/code=.*/version\/code=$code/" \
+            -e 's/^package\/signed=true/package\/signed=false/' \
+            export_presets.cfg
+          echo "AAB=build/rolling-towers-$version.aab" >> "$GITHUB_ENV"
+
+      - name: Cache Godot and export templates
+        id: godot-cache
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/godot
+            ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable
+          key: godot-${{ env.GODOT_VERSION }}-android
+
+      - name: Download Godot and Android templates
+        if: steps.godot-cache.outputs.cache-hit != 'true'
+        run: |
+          base=https://github.com/godotengine/godot/releases/download/${GODOT_VERSION}-stable
+          mkdir -p ~/godot
+          curl -fsSL -o /tmp/godot.zip "$base/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d ~/godot
+          mv ~/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64 ~/godot/godot
+          curl -fsSL -o /tmp/tpl.tpz "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          unzip -q /tmp/tpl.tpz 'templates/android_*' 'templates/version.txt' -d /tmp/tpl
+          dest=~/.local/share/godot/export_templates/${GODOT_VERSION}.stable
+          mkdir -p "$dest"
+          mv /tmp/tpl/templates/* "$dest/"
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Run tests
+        run: |
+          ~/godot/godot --headless --import --path .
+          ~/godot/godot --headless --path . -s addons/gut/gut_cmdln.gd -gdir=res://tests/unit -gexit
+
+      - name: Export unsigned bundle
+        run: |
+          mkdir -p build
+          ~/godot/godot --headless --path . --install-android-build-template --export-release Android build/unsigned.aab
+          test -s build/unsigned.aab
+
+      - name: Sign bundle
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::The store bundle needs the RELEASE_KEYSTORE_BASE64 secret"
+            exit 1
+          fi
+          ks="$RUNNER_TEMP/release.keystore"
+          trap 'rm -f "$ks"' EXIT
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          jarsigner -keystore "$ks" -storepass:env KEYSTORE_PASSWORD -keypass:env KEY_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            -signedjar "$AAB" build/unsigned.aab "$KEY_ALIAS" > /dev/null
+          jarsigner -verify "$AAB" | grep -q "jar verified"
+
+      - name: Check bundle
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/bundletool.jar" \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle "$AAB" > /dev/null
+          java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle "$AAB" > build/manifest.xml
+          grep -oE '(package|android:(versionCode|versionName|minSdkVersion|targetSdkVersion|debuggable|allowBackup))="[^"]*"|<uses-permission[^>]*>' build/manifest.xml
+          grep -q 'android:targetSdkVersion="36"' build/manifest.xml
+          if grep -qE 'android:debuggable="true"|android.permission.INTERNET' build/manifest.xml; then
+            echo "::error::The bundle is debuggable or asks for internet access"
+            exit 1
+          fi
+          # Play needs 16 KB aligned 64-bit libraries.
+          unzip -qo "$AAB" 'base/lib/arm64-v8a/*.so' -d "$RUNNER_TEMP/libs"
+          for lib in "$RUNNER_TEMP"/libs/base/lib/arm64-v8a/*.so; do
+            for align in $(readelf -lW "$lib" | awk '$1 == "LOAD" { print $NF }'); do
+              if [ $((align % 16384)) -ne 0 ]; then
+                echo "::error::$(basename "$lib") is not 16 KB aligned ($align)"
+                exit 1
+              fi
+            done
+            echo "$(basename "$lib") is 16 KB aligned"
+          done
+          keytool -printcert -jarfile "$AAB" | grep -E 'Owner|Valid from|SHA1:|SHA256:' | head -4
+          ls -l "$AAB"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: play-bundle
+          path: ${{ env.AAB }}
+          if-no-files-found: error
+          retention-days: 30

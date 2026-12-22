@@ -8,7 +8,7 @@ Rolling Towers
 
 Drag your towers along rails mid-wave. Three strategy games, no ads, offline.
 
-(76 characters)
+(77 characters)
 
 ## Full description
 
@@ -45,10 +45,18 @@ More games are coming in updates: a bridge builder and an ant colony.
 
 https://nikhil914.github.io/rolling-towers/privacy/
 
-## Store graphics needed
+## Store graphics
 
 - App icon 512x512: `docs/store/graphics/icon_512.png`
 - Feature graphic 1024x500: `docs/store/graphics/feature_graphic.png`
-- Landscape phone screenshots, 1920x1080: `docs/store/screenshots/` (Rolling Towers mid-wave, Friendly Fire mid-wave, an island mid-game, a cleared map, the home screen, dark theme)
+- Landscape screenshots, 1920x1080, in `docs/store/screenshots/`. Upload them in number order for phones; the same files are the right size for the 7-inch and 10-inch tablet slots.
 
-The icon, the launcher icon layers in `art/icon/` and the feature graphic are drawn by `tools/make_store_art.gd`. The screenshots come from `tools/screenshots.gd`. Both need a display, for example `xvfb-run`.
+The icon, the launcher icon layers in `art/icon/` and the feature graphic are drawn by `tools/make_store_art.gd`. The screenshots come from `tools/store_screenshots.gd`, which plays the real game scenes and saves over the old files. Both need a display, for example `xvfb-run`.
+
+## Release notes for the first upload (500 characters max)
+
+First release.
+- Rolling Towers: 100 levels in ten chapters, four towers and enemies that heal, split or shrug off hits
+- Friendly Fire Defense: three maps where every missed shot keeps flying
+- Tiny Island Builder: free play and a daily island
+- Light and dark themes, colour-blind options, reduced motion and screen reader labels
