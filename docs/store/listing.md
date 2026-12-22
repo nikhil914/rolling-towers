@@ -8,7 +8,7 @@ Rolling Towers
 
 Drag your towers along rails mid-wave. Three strategy games, no ads, offline.
 
-(76 characters)
+(77 characters)
 
 ## Full description
 
