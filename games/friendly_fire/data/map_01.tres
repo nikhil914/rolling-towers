@@ -6,5 +6,5 @@
 script = ExtResource("1_iimx5")
 id = "crossfire_yard"
 display_name = "Crossfire Yard"
-paths = Array[PackedVector2Array]([PackedVector2Array(-60, 460, 480, 460, 480, 220, 1000, 220, 1000, 700, 1480, 700, 1480, 460, 1720, 460)])
-spots = PackedVector2Array(300, 320, 300, 600, 740, 360, 740, 560, 1240, 360, 1240, 560, 860, 820, 1700, 260, 1700, 660, 1240, 110)
+paths = Array[PackedVector2Array]([PackedVector2Array(-60, 460, 480, 460, 480, 230, 1000, 230, 1000, 700, 1480, 700, 1480, 460, 1720, 460)])
+spots = PackedVector2Array(300, 320, 300, 600, 740, 360, 740, 560, 1240, 360, 1240, 560, 860, 820, 1700, 260, 1700, 660, 1240, 240)

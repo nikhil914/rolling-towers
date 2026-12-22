@@ -116,13 +116,13 @@ func _map_01() -> TdMapDef:
 	map.id = "crossfire_yard"
 	map.display_name = "Crossfire Yard"
 	map.paths.append(PackedVector2Array([
-		Vector2(-60, 460), Vector2(480, 460), Vector2(480, 220), Vector2(1000, 220),
+		Vector2(-60, 460), Vector2(480, 460), Vector2(480, 230), Vector2(1000, 230),
 		Vector2(1000, 700), Vector2(1480, 700), Vector2(1480, 460), Vector2(1720, 460),
 	]))
 	map.spots = PackedVector2Array([
 		Vector2(300, 320), Vector2(300, 600), Vector2(740, 360), Vector2(740, 560),
 		Vector2(1240, 360), Vector2(1240, 560), Vector2(860, 820), Vector2(1700, 260),
-		Vector2(1700, 660), Vector2(1240, 110),
+		Vector2(1700, 660), Vector2(1240, 240),
 	])
 	return map
 
@@ -132,13 +132,13 @@ func _map_02() -> TdMapDef:
 	map.id = "ring_road"
 	map.display_name = "Ring Road"
 	map.paths.append(PackedVector2Array([
-		Vector2(-60, 160), Vector2(1600, 160), Vector2(1600, 780), Vector2(360, 780),
+		Vector2(-60, 230), Vector2(1600, 230), Vector2(1600, 720), Vector2(360, 720),
 		Vector2(360, 460), Vector2(960, 460),
 	]))
 	map.spots = PackedVector2Array([
-		Vector2(700, 300), Vector2(1100, 300), Vector2(1400, 470), Vector2(1100, 640),
-		Vector2(700, 640), Vector2(200, 300), Vector2(200, 640), Vector2(1780, 470),
-		Vector2(1000, 880), Vector2(1300, 60),
+		Vector2(700, 345), Vector2(1100, 345), Vector2(1400, 475), Vector2(1100, 590),
+		Vector2(700, 590), Vector2(200, 350), Vector2(200, 640), Vector2(1780, 475),
+		Vector2(1000, 815), Vector2(1780, 260),
 	])
 	return map
 
@@ -148,16 +148,16 @@ func _map_03() -> TdMapDef:
 	map.id = "two_lanes"
 	map.display_name = "Two Lanes"
 	map.paths.append(PackedVector2Array([
-		Vector2(-60, 200), Vector2(700, 200), Vector2(700, 360), Vector2(1300, 360),
+		Vector2(-60, 230), Vector2(700, 230), Vector2(700, 360), Vector2(1300, 360),
 		Vector2(1300, 460), Vector2(1700, 460),
 	]))
 	map.paths.append(PackedVector2Array([
-		Vector2(-60, 760), Vector2(900, 760), Vector2(900, 560), Vector2(1300, 560),
+		Vector2(-60, 720), Vector2(900, 720), Vector2(900, 560), Vector2(1300, 560),
 		Vector2(1300, 460), Vector2(1700, 460),
 	]))
 	map.spots = PackedVector2Array([
-		Vector2(400, 330), Vector2(400, 620), Vector2(1150, 220), Vector2(1000, 220),
-		Vector2(1000, 660), Vector2(700, 860), Vector2(1100, 460), Vector2(1500, 300),
+		Vector2(400, 340), Vector2(400, 610), Vector2(1150, 240), Vector2(1000, 240),
+		Vector2(1000, 660), Vector2(700, 815), Vector2(1100, 460), Vector2(1500, 300),
 		Vector2(1500, 620), Vector2(200, 480),
 	])
 	return map
