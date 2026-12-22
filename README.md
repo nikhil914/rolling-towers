@@ -38,8 +38,4 @@ godot --headless --path . --quit-after 600
 
 ## Release build
 
-See the [release checklist](docs/store/release.md). With the keystore variables set:
-
-```sh
-tools/build_release.sh
-```
+Run the [Release workflow](.github/workflows/release.yml) with build `store` to get the signed AAB for Play Console. The steps are in the [release checklist](docs/store/release.md).

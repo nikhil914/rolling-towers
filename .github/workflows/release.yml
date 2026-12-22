@@ -212,7 +212,7 @@ jobs:
           mkdir -p "$dest"
           mv /tmp/tpl/templates/* "$dest/"
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -259,6 +259,18 @@ jobs:
             echo "::error::The bundle is debuggable or asks for internet access"
             exit 1
           fi
+          # Play needs 16 KB aligned 64-bit libraries.
+          unzip -qo "$AAB" 'base/lib/arm64-v8a/*.so' -d "$RUNNER_TEMP/libs"
+          for lib in "$RUNNER_TEMP"/libs/base/lib/arm64-v8a/*.so; do
+            for align in $(readelf -lW "$lib" | awk '$1 == "LOAD" { print $NF }'); do
+              if [ $((align % 16384)) -ne 0 ]; then
+                echo "::error::$(basename "$lib") is not 16 KB aligned ($align)"
+                exit 1
+              fi
+            done
+            echo "$(basename "$lib") is 16 KB aligned"
+          done
+          keytool -printcert -jarfile "$AAB" | grep -E 'Owner|Valid from|SHA1:|SHA256:' | head -4
           ls -l "$AAB"
 
       - uses: actions/upload-artifact@v4
