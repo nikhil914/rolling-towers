@@ -3,6 +3,10 @@ extends Resource
 
 @export var id: String = ""
 @export var color: Color = Color.WHITE
+## Picture of the enemy. Without one, the view draws a plain toy ball.
+@export var sprite: Texture2D
+## Side of the drawn picture as a multiple of the enemy's diameter.
+@export var sprite_scale: float = 1.15
 @export var hp: float = 30.0
 @export var speed: float = 100.0
 @export var reward: int = 5

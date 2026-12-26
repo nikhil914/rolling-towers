@@ -147,6 +147,7 @@ func _build_map() -> void:
 	_world.add_child(mat)
 	_board = Node2D.new()
 	_board.draw.connect(_draw_board)
+	_board.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_world.add_child(_board)
 	_towers_layer = Node2D.new()
 	_world.add_child(_towers_layer)
@@ -173,8 +174,11 @@ func _draw_board() -> void:
 	var base: TdObstacle = game.base
 	var base_rect: Rect2 = Rect2(base.position - Vector2.ONE * base.radius, Vector2.ONE * base.radius * 2.0)
 	_board.draw_rect(base_rect.grow(-2.0).grow_individual(0, 0, 0, 6.0), b.shadow)
-	_board.draw_rect(base_rect, b.base)
-	_board.draw_rect(base_rect, b.base_edge, false, 6.0)
+	if config.base_sprite != null:
+		_board.draw_texture_rect(config.base_sprite, base_rect, false)
+	else:
+		_board.draw_rect(base_rect, b.base)
+		_board.draw_rect(base_rect, b.base_edge, false, 6.0)
 	if _highlight_base:
 		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU)
 		_board.draw_rect(base_rect.grow(UI.px(4.0) + UI.motion(UI.px(4.0)) * pulse), UI.color(&"danger"), false, UI.px(2.0))
@@ -182,8 +186,12 @@ func _draw_board() -> void:
 	for wall: TdObstacle in game.walls:
 		var r: float = wall.radius
 		_board.draw_rect(Rect2(wall.position - Vector2(r, r) + Vector2(0, 5), Vector2(r, r) * 2.0), b.shadow)
-		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), b.wall)
-		_board.draw_rect(Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0), b.piece_edge, false, 3.0)
+		var wall_rect: Rect2 = Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0)
+		if config.wall_sprite != null:
+			_board.draw_texture_rect(config.wall_sprite, wall_rect, false)
+		else:
+			_board.draw_rect(wall_rect, b.wall)
+			_board.draw_rect(wall_rect, b.piece_edge, false, 3.0)
 		for k: int in wall.hp:
 			_board.draw_circle(wall.position + Vector2(-r + 8.0 + 14.0 * k, -r - 10.0), 5.0, b.wall_pip)
 	for line: Dictionary in _preview:

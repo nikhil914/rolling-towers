@@ -3,6 +3,9 @@ extends Resource
 ## Towers, walls and base rules for Friendly Fire Defense.
 
 @export var towers: Array[TdTowerDef] = []
+## Pictures of the base and a wall. Without them, the view draws plain blocks.
+@export var base_sprite: Texture2D
+@export var wall_sprite: Texture2D
 @export var base_hp: int = 20
 @export var base_radius: float = 60.0
 @export var tower_radius: float = 34.0

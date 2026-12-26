@@ -30,6 +30,7 @@ var _cell_buttons: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	refresh_cells()
 
 
@@ -212,4 +213,7 @@ func _draw_building(rect: Rect2, def: IslandBuilding, alpha: float, grow: float)
 	draw_rect(Rect2(inner.position + Vector2(0, s * 0.12), inner.size), Color(b.shadow, b.shadow.a * alpha))
 	draw_rect(inner, Color(def.color, alpha))
 	draw_rect(inner, Color(b.piece_edge, b.piece_edge.a * alpha), false, 2.0)
+	if def.sprite != null:
+		draw_texture_rect(def.sprite, inner, false, Color(Color.WHITE, alpha))
+		return
 	IslandBuilding.draw_glyph(self, def.id, c, s * 0.75, Color(b.building_ink, b.building_ink.a * alpha))

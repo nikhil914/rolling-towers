@@ -4,6 +4,8 @@ extends Resource
 @export var id: String = ""
 @export var display_name: String = ""
 @export var color: Color = Color.WHITE
+## Picture of the building. Without one, the board draws a simple glyph.
+@export var sprite: Texture2D
 ## Points the building scores on its own.
 @export var base_points: int = 1
 ## Points per side that touches water.

@@ -8,6 +8,7 @@ var _font: Font
 
 
 func _ready() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	_font = UI.make_theme().default_font
 
 
@@ -46,10 +47,14 @@ func _draw() -> void:
 		draw_set_transform(enemy.position + Vector2(0, r * 0.55), 0.0, Vector2(1.0, 0.45))
 		draw_circle(Vector2.ZERO, r, b.shadow)
 		draw_set_transform(Vector2.ZERO)
-		draw_circle(enemy.position, r, body)
-		draw_arc(enemy.position, r, 0.0, TAU, 24, b.piece_edge, 2.0, true)
-		draw_circle(enemy.position + Vector2(-r, -r) * 0.3, r * 0.3, b.piece_shine)
-		_draw_traits(enemy, r, b)
+		if enemy.def.sprite != null and enemy.flash <= 0.0:
+			var side: float = r * 2.0 * enemy.def.sprite_scale
+			draw_texture_rect(enemy.def.sprite, Rect2(enemy.position - Vector2.ONE * side * 0.5, Vector2.ONE * side), false)
+		else:
+			draw_circle(enemy.position, r, body)
+			draw_arc(enemy.position, r, 0.0, TAU, 24, b.piece_edge, 2.0, true)
+			draw_circle(enemy.position + Vector2(-r, -r) * 0.3, r * 0.3, b.piece_shine)
+			_draw_traits(enemy, r, b)
 		if enemy.slow_left > 0.0:
 			draw_arc(enemy.position, r + 4.0, 0.0, TAU, 24, b.slowed, 4.0, true)
 		var frac: float = clampf(enemy.hp / enemy.max_hp, 0.0, 1.0)
