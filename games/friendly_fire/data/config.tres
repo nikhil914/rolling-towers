@@ -3,6 +3,9 @@
 [ext_resource type="Script" path="res://games/friendly_fire/ff_config.gd" id="1_01kxf"]
 [ext_resource type="Script" path="res://shared/td/td_tower_def.gd" id="2_bjj0g"]
 [ext_resource type="Script" path="res://shared/td/td_tower_tier.gd" id="3_3it8n"]
+[ext_resource type="Texture2D" path="res://art/towers/bolt.png" id="art_bolt"]
+[ext_resource type="Texture2D" path="res://art/towers/mortar.png" id="art_mortar"]
+[ext_resource type="Texture2D" path="res://art/towers/frost.png" id="art_frost"]
 
 [sub_resource type="Resource" id="Resource_a3weq"]
 script = ExtResource("3_3it8n")
@@ -23,6 +26,7 @@ script = ExtResource("2_bjj0g")
 id = "blaster"
 display_name = "Blaster"
 color = Color(0.30980393, 0.7647059, 0.96862745, 1)
+sprite = ExtResource("art_bolt")
 damage = 6.0
 fire_rate = 3.0
 attack_range = 260.0
@@ -52,6 +56,7 @@ script = ExtResource("2_bjj0g")
 id = "cannon"
 display_name = "Cannon"
 color = Color(1, 0.5411765, 0.39607844, 1)
+sprite = ExtResource("art_mortar")
 cost = 100
 damage = 26.0
 fire_rate = 0.7
@@ -85,6 +90,7 @@ script = ExtResource("2_bjj0g")
 id = "frost"
 display_name = "Frost"
 color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+sprite = ExtResource("art_frost")
 cost = 70
 damage = 3.0
 fire_rate = 1.4

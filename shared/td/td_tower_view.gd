@@ -4,6 +4,10 @@ extends Node2D
 ## lifts, leans, squashes and hops (see PieceMotion), level pips and range.
 
 const RADIUS: float = 34.0
+## Where a picture's lower edge sits below the centre, in radii.
+const FOOT: float = 1.1
+## How much a stunned tower darkens.
+const STUN_DIM: float = 0.45
 
 var tower: TdTower
 var show_range: bool = false
@@ -17,6 +21,10 @@ var blocked: bool = false:
 var motion: PieceMotion = PieceMotion.new(UI.tokens(), UI.reduce_motion())
 var _last_global: Vector2 = Vector2.INF
 var _was_held: bool = false
+
+
+func _init() -> void:
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 
 
 func pop() -> void:
@@ -64,17 +72,15 @@ func _draw() -> void:
 	draw_set_transform(Vector2(UI.px(motion.shake_dp()), -rise), motion.rotation(), motion.body_scale())
 	var body: Color = def.color
 	if tower.stunned_left > 0.0:
-		body = body.darkened(0.45)
+		body = body.darkened(STUN_DIM)
 	if tower.get("motor") == true:
 		for side: float in [-1.0, 1.0]:
 			draw_circle(Vector2(side * (RADIUS + 4.0), RADIUS * 0.55), 9.0, b.motor)
 			draw_circle(Vector2(side * (RADIUS + 4.0), RADIUS * 0.55), 3.5, b.piece_edge)
-	var shape: PackedVector2Array = _shape(def.id)
-	draw_colored_polygon(shape, body)
-	var outline: PackedVector2Array = shape.duplicate()
-	outline.append(shape[0])
-	draw_polyline(outline, b.piece_edge, 3.0, true)
-	draw_arc(Vector2(-RADIUS * 0.15, -RADIUS * 0.2), RADIUS * 0.45, PI * 1.05, PI * 1.45, 12, b.piece_shine, 5.0, true)
+	if def.sprite != null:
+		_draw_sprite(def)
+	else:
+		_draw_piece(def, body, b)
 	if tower.stunned_left > 0.0:
 		for i: int in 2:
 			draw_arc(Vector2(RADIUS * 0.6 + i * 10.0, -RADIUS - 6.0 - i * 12.0), 6.0 - i, 0.0, PI * 1.5, 10, b.base_text, 2.5, true)
@@ -86,6 +92,23 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, RADIUS + 10.0, 0.0, TAU, 32, Color(b.cursor, 0.8), 3.0, true)
 	draw_set_transform(Vector2.ZERO)
 	_draw_blocked()
+
+
+## The picture stands on the shadow: its base sits at the bottom of the piece.
+func _draw_sprite(def: TdTowerDef) -> void:
+	var side: float = def.sprite_size
+	var top_left: Vector2 = Vector2(-side * 0.5, RADIUS * FOOT - side)
+	var tint: Color = Color.WHITE.darkened(STUN_DIM) if tower.stunned_left > 0.0 else Color.WHITE
+	draw_texture_rect(def.sprite, Rect2(top_left, Vector2.ONE * side), false, tint)
+
+
+func _draw_piece(def: TdTowerDef, body: Color, b: UiBoardPalette) -> void:
+	var shape: PackedVector2Array = _shape(def.id)
+	draw_colored_polygon(shape, body)
+	var outline: PackedVector2Array = shape.duplicate()
+	outline.append(shape[0])
+	draw_polyline(outline, b.piece_edge, 3.0, true)
+	draw_arc(Vector2(-RADIUS * 0.15, -RADIUS * 0.2), RADIUS * 0.45, PI * 1.05, PI * 1.45, 12, b.piece_shine, 5.0, true)
 
 
 func _draw_blocked() -> void:
