@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="TdEnemyDef" format=3]
 
 [ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_qanff"]
+[ext_resource type="Texture2D" path="res://art/enemies/splitter.png" id="art_splitter"]
 
 [resource]
 script = ExtResource("1_qanff")
 id = "splitter"
 color = Color(0.7294118, 0.40784314, 0.78431374, 1)
+sprite = ExtResource("art_splitter")
 hp = 60.0
 reward = 6
 radius = 24.0

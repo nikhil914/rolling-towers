@@ -6,6 +6,10 @@ enum Shot { HOMING, GROUND, LINEAR }
 @export var id: String = ""
 @export var display_name: String = ""
 @export var color: Color = Color.WHITE
+## Picture of the tower. Without one, the view draws a plain toy shape.
+@export var sprite: Texture2D
+## Side of the square the picture is drawn in, in canvas px.
+@export var sprite_size: float = 100.0
 @export var cost: int = 50
 @export var damage: float = 10.0
 @export var fire_rate: float = 1.0

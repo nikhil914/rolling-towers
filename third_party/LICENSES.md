@@ -13,3 +13,4 @@ The in-app Credits screen (`shell/credits.gd`, data in `shared/credits.gd`) show
 | Path | Source | Licence |
 | --- | --- | --- |
 | audio/sfx, audio/music | Synthesized for this game by `tools/make_audio.gd` from code in `shared/sfx_synth.gd`; no samples from elsewhere | Same as the game |
+| art/towers, art/enemies, art/island, art/defense | Made for this game in its painted wooden toy style, no third-party art | Same as the game |

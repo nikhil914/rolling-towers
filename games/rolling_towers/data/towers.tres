@@ -3,6 +3,10 @@
 [ext_resource type="Script" path="res://games/rolling_towers/rt_tower_set.gd" id="1_73brk"]
 [ext_resource type="Script" path="res://shared/td/td_tower_def.gd" id="2_yin7f"]
 [ext_resource type="Script" path="res://shared/td/td_tower_tier.gd" id="3_1u64x"]
+[ext_resource type="Texture2D" path="res://art/towers/bolt.png" id="art_bolt"]
+[ext_resource type="Texture2D" path="res://art/towers/mortar.png" id="art_mortar"]
+[ext_resource type="Texture2D" path="res://art/towers/frost.png" id="art_frost"]
+[ext_resource type="Texture2D" path="res://art/towers/lance.png" id="art_lance"]
 
 [sub_resource type="Resource" id="Resource_4vm4k"]
 script = ExtResource("3_1u64x")
@@ -23,6 +27,7 @@ script = ExtResource("2_yin7f")
 id = "bolt"
 display_name = "Bolt"
 color = Color(0.30980393, 0.7647059, 0.96862745, 1)
+sprite = ExtResource("art_bolt")
 cost = 60
 damage = 7.0
 fire_rate = 3.0
@@ -51,6 +56,7 @@ script = ExtResource("2_yin7f")
 id = "mortar"
 display_name = "Mortar"
 color = Color(1, 0.5411765, 0.39607844, 1)
+sprite = ExtResource("art_mortar")
 cost = 110
 damage = 24.0
 fire_rate = 0.6
@@ -83,6 +89,7 @@ script = ExtResource("2_yin7f")
 id = "frost"
 display_name = "Frost"
 color = Color(0.7019608, 0.6156863, 0.85882354, 1)
+sprite = ExtResource("art_frost")
 cost = 80
 damage = 3.0
 fire_rate = 1.2
@@ -111,6 +118,7 @@ script = ExtResource("2_yin7f")
 id = "lance"
 display_name = "Lance"
 color = Color(0.3019608, 0.7137255, 0.6745098, 1)
+sprite = ExtResource("art_lance")
 cost = 130
 damage = 48.0
 fire_rate = 0.55
