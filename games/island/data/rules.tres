@@ -3,12 +3,19 @@
 [ext_resource type="Script" path="res://games/island/island_building.gd" id="1_5a1x0"]
 [ext_resource type="Script" path="res://games/island/island_pair.gd" id="2_64box"]
 [ext_resource type="Script" path="res://games/island/island_rules.gd" id="3_pj2og"]
+[ext_resource type="Texture2D" path="res://art/island/house.png" id="art_house"]
+[ext_resource type="Texture2D" path="res://art/island/farm.png" id="art_farm"]
+[ext_resource type="Texture2D" path="res://art/island/mill.png" id="art_mill"]
+[ext_resource type="Texture2D" path="res://art/island/park.png" id="art_park"]
+[ext_resource type="Texture2D" path="res://art/island/market.png" id="art_market"]
+[ext_resource type="Texture2D" path="res://art/island/dock.png" id="art_dock"]
 
 [sub_resource type="Resource" id="Resource_yebu3"]
 script = ExtResource("1_5a1x0")
 id = "house"
 display_name = "House"
 color = Color(0.9372549, 0.6039216, 0.6039216, 1)
+sprite = ExtResource("art_house")
 weight = 3.0
 
 [sub_resource type="Resource" id="Resource_a67mk"]
@@ -16,6 +23,7 @@ script = ExtResource("1_5a1x0")
 id = "farm"
 display_name = "Farm"
 color = Color(0.77254903, 0.88235295, 0.64705884, 1)
+sprite = ExtResource("art_farm")
 weight = 2.5
 
 [sub_resource type="Resource" id="Resource_d4tjh"]
@@ -23,6 +31,7 @@ script = ExtResource("1_5a1x0")
 id = "mill"
 display_name = "Mill"
 color = Color(0.7372549, 0.6666667, 0.6431373, 1)
+sprite = ExtResource("art_mill")
 base_points = 2
 weight = 1.5
 
@@ -31,6 +40,7 @@ script = ExtResource("1_5a1x0")
 id = "park"
 display_name = "Park"
 color = Color(0.5058824, 0.78039217, 0.5176471, 1)
+sprite = ExtResource("art_park")
 base_points = 0
 weight = 1.5
 
@@ -39,6 +49,7 @@ script = ExtResource("1_5a1x0")
 id = "market"
 display_name = "Market"
 color = Color(1, 0.8784314, 0.50980395, 1)
+sprite = ExtResource("art_market")
 weight = 1.2
 
 [sub_resource type="Resource" id="Resource_75xhg"]
@@ -46,6 +57,7 @@ script = ExtResource("1_5a1x0")
 id = "dock"
 display_name = "Dock"
 color = Color(0.5058824, 0.83137256, 0.98039216, 1)
+sprite = ExtResource("art_dock")
 base_points = 0
 water_bonus = 2
 weight = 1.2

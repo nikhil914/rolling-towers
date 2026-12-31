@@ -1,11 +1,13 @@
 [gd_resource type="Resource" script_class="TdEnemyDef" format=3]
 
 [ext_resource type="Script" path="res://shared/td/td_enemy_def.gd" id="1_j86ei"]
+[ext_resource type="Texture2D" path="res://art/enemies/grunt.png" id="art_grunt"]
 
 [resource]
 script = ExtResource("1_j86ei")
 id = "grunt"
 color = Color(0.54509807, 0.7647059, 0.2901961, 1)
+sprite = ExtResource("art_grunt")
 speed = 110.0
 reward = 4
 radius = 20.0

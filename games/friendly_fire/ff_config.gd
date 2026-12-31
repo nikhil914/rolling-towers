@@ -6,6 +6,10 @@ extends Resource
 ## Pictures of the base and a wall. Without them, the view draws plain blocks.
 @export var base_sprite: Texture2D
 @export var wall_sprite: Texture2D
+## Side of the base picture as a multiple of the base's width.
+@export var base_sprite_scale: float = 1.3
+## Where the hit points sit on the base picture, from the centre, in canvas px.
+@export var base_label_offset: Vector2 = Vector2(26.0, 24.0)
 @export var base_hp: int = 20
 @export var base_radius: float = 60.0
 @export var tower_radius: float = 34.0

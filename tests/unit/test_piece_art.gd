@@ -23,3 +23,22 @@ func test_friendly_fire_pictures() -> void:
 	var config: FfConfig = load("res://games/friendly_fire/data/config.tres")
 	for tower: TdTowerDef in config.towers:
 		_check(tower.sprite, tower.id)
+	_check(config.base_sprite, "base")
+	_check(config.wall_sprite, "wall")
+
+
+func test_enemy_pictures() -> void:
+	for path: String in ["res://games/rolling_towers/data/enemies/", "res://games/friendly_fire/data/"]:
+		for file: String in ResourceLoader.list_directory(path):
+			var res: Resource = load(path + file) if file.ends_with(".tres") else null
+			if res is TdEnemyDef:
+				_check((res as TdEnemyDef).sprite, (res as TdEnemyDef).id)
+			elif res is TdWaveSet:
+				for enemy: TdEnemyDef in (res as TdWaveSet).enemies:
+					_check(enemy.sprite, enemy.id)
+
+
+func test_island_pictures() -> void:
+	var rules: IslandRules = load("res://games/island/data/rules.tres")
+	for building: IslandBuilding in rules.buildings:
+		_check(building.sprite, building.id)

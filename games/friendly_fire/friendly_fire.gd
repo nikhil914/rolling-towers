@@ -162,6 +162,13 @@ func _build_map() -> void:
 	_world.add_child(_ghost)
 
 
+## A flat oval shadow under a picture's lower edge.
+func _draw_foot_shadow(at: Vector2, half: float, color: Color) -> void:
+	_board.draw_set_transform(at + Vector2(0, half * 0.7), 0.0, Vector2(1.0, 0.4))
+	_board.draw_circle(Vector2.ZERO, half, color)
+	_board.draw_set_transform(Vector2.ZERO)
+
+
 func _draw_board() -> void:
 	var b: UiBoardPalette = UI.board()
 	var font: Font = UI.make_theme().default_font
@@ -173,23 +180,26 @@ func _draw_board() -> void:
 		_board.draw_arc(map_def.spots[i], config.tower_radius + 12.0, 0.0, TAU, 32, Color(color, color.a * 1.5), 3.0, true)
 	var base: TdObstacle = game.base
 	var base_rect: Rect2 = Rect2(base.position - Vector2.ONE * base.radius, Vector2.ONE * base.radius * 2.0)
-	_board.draw_rect(base_rect.grow(-2.0).grow_individual(0, 0, 0, 6.0), b.shadow)
 	if config.base_sprite != null:
-		_board.draw_texture_rect(config.base_sprite, base_rect, false)
+		_draw_foot_shadow(base.position, base.radius * config.base_sprite_scale, b.shadow)
+		_board.draw_texture_rect(config.base_sprite, base_rect.grow(base.radius * (config.base_sprite_scale - 1.0)), false)
 	else:
+		_board.draw_rect(base_rect.grow(-2.0).grow_individual(0, 0, 0, 6.0), b.shadow)
 		_board.draw_rect(base_rect, b.base)
 		_board.draw_rect(base_rect, b.base_edge, false, 6.0)
 	if _highlight_base:
 		var pulse: float = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 1000.0 * TAU)
 		_board.draw_rect(base_rect.grow(UI.px(4.0) + UI.motion(UI.px(4.0)) * pulse), UI.color(&"danger"), false, UI.px(2.0))
-	_board.draw_string(font, base.position + Vector2(-base.radius, UI.font_px(&"Hud") * 0.35), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, UI.font_px(&"Hud"), b.base_text)
+	var label_at: Vector2 = base.position + (config.base_label_offset if config.base_sprite != null else Vector2.ZERO)
+	_board.draw_string(font, label_at + Vector2(-base.radius, UI.font_px(&"Hud") * 0.35), str(game.base_hp), HORIZONTAL_ALIGNMENT_CENTER, base.radius * 2.0, UI.font_px(&"Hud"), b.base_text)
 	for wall: TdObstacle in game.walls:
 		var r: float = wall.radius
-		_board.draw_rect(Rect2(wall.position - Vector2(r, r) + Vector2(0, 5), Vector2(r, r) * 2.0), b.shadow)
 		var wall_rect: Rect2 = Rect2(wall.position - Vector2(r, r), Vector2(r, r) * 2.0)
 		if config.wall_sprite != null:
+			_draw_foot_shadow(wall.position, r, b.shadow)
 			_board.draw_texture_rect(config.wall_sprite, wall_rect, false)
 		else:
+			_board.draw_rect(Rect2(wall_rect.position + Vector2(0, 5), wall_rect.size), b.shadow)
 			_board.draw_rect(wall_rect, b.wall)
 			_board.draw_rect(wall_rect, b.piece_edge, false, 3.0)
 		for k: int in wall.hp:
@@ -495,7 +505,12 @@ func _draw_wall_ghost(point: Vector2) -> void:
 	_ghost.queue_redraw()
 	_ghost.modulate = UI.board().valid if _ghost_point != Vector2.INF else UI.board().invalid
 	_ghost.set("blocked", _ghost_point == Vector2.INF)
-	if _ghost.get_child_count() == 0:
+	if _ghost.get_child_count() == 0 and config.wall_sprite != null:
+		var picture: Sprite2D = Sprite2D.new()
+		picture.texture = config.wall_sprite
+		picture.scale = Vector2.ONE * config.wall_radius * 2.0 / config.wall_sprite.get_width()
+		_ghost.add_child(picture)
+	elif _ghost.get_child_count() == 0:
 		var block: Polygon2D = Polygon2D.new()
 		var r: float = config.wall_radius
 		block.polygon = PackedVector2Array([Vector2(-r, -r), Vector2(r, -r), Vector2(r, r), Vector2(-r, r)])

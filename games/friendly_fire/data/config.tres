@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" path="res://art/towers/bolt.png" id="art_bolt"]
 [ext_resource type="Texture2D" path="res://art/towers/mortar.png" id="art_mortar"]
 [ext_resource type="Texture2D" path="res://art/towers/frost.png" id="art_frost"]
+[ext_resource type="Texture2D" path="res://art/defense/base.png" id="art_base"]
+[ext_resource type="Texture2D" path="res://art/defense/wall.png" id="art_wall"]
 
 [sub_resource type="Resource" id="Resource_a3weq"]
 script = ExtResource("3_3it8n")
@@ -104,3 +106,5 @@ tiers = Array[ExtResource("3_3it8n")]([SubResource("Resource_rdx17"), SubResourc
 [resource]
 script = ExtResource("1_01kxf")
 towers = Array[ExtResource("2_bjj0g")]([SubResource("Resource_0icqc"), SubResource("Resource_vagwu"), SubResource("Resource_gapfn")])
+base_sprite = ExtResource("art_base")
+wall_sprite = ExtResource("art_wall")

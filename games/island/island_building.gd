@@ -6,6 +6,8 @@ extends Resource
 @export var color: Color = Color.WHITE
 ## Picture of the building. Without one, the board draws a simple glyph.
 @export var sprite: Texture2D
+## How much paler the tile under a picture is than the building's colour.
+@export var sprite_tile_lighten: float = 0.6
 ## Points the building scores on its own.
 @export var base_points: int = 1
 ## Points per side that touches water.

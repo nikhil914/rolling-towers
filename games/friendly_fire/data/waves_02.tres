@@ -4,11 +4,15 @@
 [ext_resource type="Script" path="res://shared/td/td_wave_set.gd" id="2_7ir6y"]
 [ext_resource type="Script" path="res://shared/td/td_wave_def.gd" id="3_n8ifo"]
 [ext_resource type="Script" path="res://shared/td/td_wave_group.gd" id="4_e8guj"]
+[ext_resource type="Texture2D" path="res://art/enemies/grunt.png" id="art_grunt"]
+[ext_resource type="Texture2D" path="res://art/enemies/runner.png" id="art_runner"]
+[ext_resource type="Texture2D" path="res://art/enemies/brute.png" id="art_brute"]
 
 [sub_resource type="Resource" id="Resource_38f7n"]
 script = ExtResource("1_h3o37")
 id = "grunt"
 color = Color(0.54509807, 0.7647059, 0.2901961, 1)
+sprite = ExtResource("art_grunt")
 reward = 4
 radius = 22.0
 
@@ -16,6 +20,7 @@ radius = 22.0
 script = ExtResource("1_h3o37")
 id = "runner"
 color = Color(1, 0.92156863, 0.23137255, 1)
+sprite = ExtResource("art_runner")
 hp = 18.0
 speed = 160.0
 radius = 17.0
@@ -24,6 +29,7 @@ radius = 17.0
 script = ExtResource("1_h3o37")
 id = "brute"
 color = Color(0.8980392, 0.4509804, 0.4509804, 1)
+sprite = ExtResource("art_brute")
 hp = 150.0
 speed = 65.0
 reward = 14
